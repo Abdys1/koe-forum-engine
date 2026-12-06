@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { useId, useState } from "react";
 
+import AlertMessage from "@/components/atoms/AlertMessage/AlertMessage";
 import Button from "@/components/atoms/Button/Button";
 import Icon from "@/components/atoms/Icon/Icon";
 import IconButton from "@/components/atoms/IconButton/IconButton";
@@ -20,29 +21,43 @@ type EditableTextSectionProps = {
     info?: string,
     editHint?: string,
     minLength?: number,
+    maxLength?: number,
     canEdit: boolean,
-    onSave: (value: string) => void,
+    onSave: (value: string) => Promise<string | null>,
     className?: string
 }
 
-export default function EditableTextSection({ title, value, emptyText, info, editHint, minLength = 0, canEdit, onSave, className }: EditableTextSectionProps) {
+export default function EditableTextSection({ title, value, emptyText, info, editHint, minLength = 0, maxLength, canEdit, onSave, className }: EditableTextSectionProps) {
     const titleId = useId();
     const hintId = useId();
     const [isEditing, setIsEditing] = useState(false);
     const [draft, setDraft] = useState("");
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const draftLength = draft.trim().length;
     const isTooShort = draftLength < minLength;
     const paragraphs = splitParagraphs(value);
 
     function startEditing(): void {
         setDraft(value ?? "");
+        setError(null);
         setIsEditing(true);
     }
 
-    function save(): void {
-        if (isTooShort) return;
-        onSave(draft.trim());
+    function cancelEditing(): void {
+        if (isSaving) return;
         setIsEditing(false);
+    }
+
+    async function save(): Promise<void> {
+        if (isTooShort || isSaving) return;
+        setIsSaving(true);
+        const saveError = await onSave(draft.trim());
+        setIsSaving(false);
+        setError(saveError);
+        if (!saveError) {
+            setIsEditing(false);
+        }
     }
 
     return (
@@ -57,20 +72,21 @@ export default function EditableTextSection({ title, value, emptyText, info, edi
                 </p>
             }
             {isEditing
-                ? <form className={styles.form} onSubmit={event => { event.preventDefault(); save(); }}>
+                ? <form className={styles.form} onSubmit={event => { event.preventDefault(); void save(); }}>
                     {editHint && <p id={hintId} className={styles.editHint}>{editHint}</p>}
-                    <textarea className={styles.textarea} value={draft} aria-labelledby={titleId} autoFocus
+                    <textarea className={styles.textarea} value={draft} aria-labelledby={titleId} autoFocus maxLength={maxLength}
                         aria-describedby={editHint ? hintId : undefined}
                         onChange={event => setDraft(event.target.value)}
-                        onKeyDown={event => event.key === "Escape" && setIsEditing(false)}/>
+                        onKeyDown={event => event.key === "Escape" && cancelEditing()}/>
+                    {error && <AlertMessage>{error}</AlertMessage>}
                     <div className={styles.actions}>
                         {minLength > 0 &&
                             <span className={clsx(styles.counter, !isTooShort && styles.counterValid)}>
                                 {numberFormatter.format(draftLength)} / min. {numberFormatter.format(minLength)} karakter
                             </span>
                         }
-                        <Button title="Mégse" variant="ghost" size="small" onClick={() => setIsEditing(false)}/>
-                        <Button title="Mentés" variant="gold" size="small" type="submit" disabled={isTooShort}/>
+                        <Button title="Mégse" variant="ghost" size="small" onClick={cancelEditing} disabled={isSaving}/>
+                        <Button title={isSaving ? "Mentés…" : "Mentés"} variant="gold" size="small" type="submit" disabled={isTooShort || isSaving}/>
                     </div>
                   </form>
                 : paragraphs.length > 0

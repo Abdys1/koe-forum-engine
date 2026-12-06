@@ -16,6 +16,10 @@ export type CreateCharacterRequest = Omit<CreateCharacterRequestBody, "equipment
 
 export type CharacterDetails = components["schemas"]["Character"];
 
+export type CharacterSheetDetails = components["schemas"]["CharacterDetails"];
+
+export type UpdateCharacterRequest = paths["/characters/{id}"]["patch"]["requestBody"]["content"]["application/json"];
+
 export type ErrorCode = components["schemas"]["ErrorCode"];
 
 export type ValidationErrors = components["schemas"]["ValidationErrors"];
@@ -23,7 +27,8 @@ export type ValidationErrors = components["schemas"]["ValidationErrors"];
 export interface CharacterClient {
     create: (reqData: CreateCharacterRequest) => Promise<CharacterDetails>,
     validateName: (name: string) => Promise<void>,
-    getById: (id: number) => Promise<CharacterDetails | null>,
+    getById: (id: number) => Promise<CharacterSheetDetails | null>,
+    update: (id: number, request: UpdateCharacterRequest) => Promise<CharacterSheetDetails>,
     getOwnCharacters: () => Promise<CharacterDetails[]>,
     getEquipment: (id: number) => Promise<Equipment[]>
 };

@@ -1053,7 +1053,7 @@
           "Character"
         ],
         "summary": "Get the details of any character",
-        "description": "The private texts (backstory, secrets, notes) are only returned to the owner of the character",
+        "description": "The private description fields (backstory, secrets, notes) are only returned to the owner of the character",
         "parameters": [
           {
             "in": "path",
@@ -1095,7 +1095,7 @@
           "Character"
         ],
         "summary": "Update one of the current user's characters",
-        "description": "Only the given fields are changed; currently only the descriptive texts can be updated, other fields are ignored. The texts are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.",
+        "description": "Only the given fields are changed; currently only the description fields can be updated, other fields are ignored. The description fields are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.",
         "parameters": [
           {
             "in": "path",

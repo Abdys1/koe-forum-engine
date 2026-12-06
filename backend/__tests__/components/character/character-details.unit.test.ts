@@ -34,7 +34,7 @@ describe('CharacterDetailsUseCase', () => {
     });
 
     describe('execute()', () => {
-        it('should return every text of the character to its owner', async () => {
+        it('should return every description field of the character to its owner', async () => {
             const result = await characterDetails.execute({ characterId: 3, viewerId: OWNER_ID });
 
             expect(result).toEqual({
@@ -55,7 +55,7 @@ describe('CharacterDetailsUseCase', () => {
             expect(characterRepository.findById).toHaveBeenCalledWith(3);
         });
 
-        it('should return only the public texts to another user', async () => {
+        it('should return only the public description fields to another user', async () => {
             const result = await characterDetails.execute({ characterId: 3, viewerId: OWNER_ID + 1 });
 
             expect(result).toStrictEqual({
@@ -72,7 +72,7 @@ describe('CharacterDetailsUseCase', () => {
             });
         });
 
-        it('should return the missing texts as null', async () => {
+        it('should return the missing description fields as null', async () => {
             characterRepository.findById.mockResolvedValue({ ...character, appearance: null, backstory: null, secrets: null, notes: null });
 
             const result = await characterDetails.execute({ characterId: 3, viewerId: OWNER_ID });

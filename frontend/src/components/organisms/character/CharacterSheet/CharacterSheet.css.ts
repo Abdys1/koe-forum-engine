@@ -1,7 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
 import { featuredPanel } from '@/styles/shared.css';
-import { alphaColors, colors, fonts, gradients, media, ornatePortrait, shadows, withAlpha } from '@/styles/tokens';
+import { alphaColors, colors, fonts, gradients, media, shadows, withAlpha } from '@/styles/tokens';
 
 export const sheet = style([featuredPanel, {
   position: 'relative',
@@ -61,24 +61,6 @@ export const hero = style({
       justifyItems: 'center',
     },
   },
-});
-
-export const portraitColumn = style({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '1.25rem',
-});
-
-export const portrait = style({
-  ...ornatePortrait(17),
-  background: withAlpha(colors.cardBlackBg, 0.55),
-});
-
-export const portraitImg = style({
-  objectFit: 'cover',
-  objectPosition: 'top',
-  borderRadius: 'inherit',
 });
 
 export const heroMain = style({

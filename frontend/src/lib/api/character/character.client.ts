@@ -1,4 +1,4 @@
-import { CharacterClient, CharacterDetails, CreateCharacterRequest } from "@/lib/api/character/types";
+import { CharacterClient, CharacterDetails, CharacterSheetDetails, CreateCharacterRequest, UpdateCharacterRequest } from "@/lib/api/character/types";
 import { ApiClient } from "@/lib/api/client/api-client";
 import { ApiResponseError } from "@/lib/api/client/api-response.error";
 import { toFormData } from "@/lib/api/client/form-data";
@@ -31,13 +31,24 @@ export default class CharacterClientImpl implements CharacterClient {
         }
     }
 
-    public async getById(id: number): Promise<CharacterDetails | null> {
+    public async getById(id: number): Promise<CharacterSheetDetails | null> {
         const { data, error, response } = await this.api.GET('/characters/{id}', {
             params: { path: { id } }
         });
         if (response.status === 404) {
             return null;
         }
+        if (!response.ok || !data) {
+            throw new ApiResponseError(response, error);
+        }
+        return { ...data, imageUrl: new URL(data.imageUrl, response.url).href };
+    }
+
+    public async update(id: number, request: UpdateCharacterRequest): Promise<CharacterSheetDetails> {
+        const { data, error, response } = await this.api.PATCH('/characters/{id}', {
+            params: { path: { id } },
+            body: request
+        });
         if (!response.ok || !data) {
             throw new ApiResponseError(response, error);
         }

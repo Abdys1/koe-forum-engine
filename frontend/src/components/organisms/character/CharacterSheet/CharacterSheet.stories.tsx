@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { mocked, userEvent, within } from "storybook/test";
 
+import { updateCharacterDescription } from "@/features/character/actions/updateCharacterDescription";
 import { gearOverviewFor } from "@/features/equipment/model/__fixtures__/gearOverview";
 
 import CharacterSheet from "./CharacterSheet";
@@ -13,6 +15,7 @@ const meta = {
             imageUrl: "/images/ryldan2.png",
             raceName: "Sötételf",
             sex: "ferfi",
+            isOwn: false,
             appearance: "Magas, szikár alak, sötét köpenyben.\n\nA bal arcán régi heg húzódik.",
             quote: { text: "Sosem hátrál meg, ha egy barátja bajban van.", locationId: "fogado-a-feher-siralyhoz", postNumber: 12 },
         },
@@ -27,6 +30,11 @@ const meta = {
         canEdit: false,
         canViewPrivate: false,
     },
+    beforeEach: ({ args: { character } }) => {
+        const { appearance, backstory, secrets, notes } = character;
+        mocked(updateCharacterDescription).mockImplementation(async (_characterId, field, value) =>
+            ({ success: true, description: { appearance, backstory, secrets, notes, [field]: value.trim() || undefined } }));
+    },
     parameters: { layout: "fullscreen" },
 } satisfies Meta<typeof CharacterSheet>;
 
@@ -36,4 +44,23 @@ type Story = StoryObj<typeof meta>;
 
 export const Visitor: Story = {};
 
-export const Owner: Story = { args: { canEdit: true, canViewPrivate: true } };
+export const Owner: Story = {
+    args: {
+        character: { ...meta.args.character, isOwn: true, backstory: "Egy régi adósság elől menekül." },
+        canEdit: true,
+        canViewPrivate: true,
+    },
+};
+
+export const SaveFailed: Story = {
+    args: Owner.args,
+    beforeEach: () => {
+        mocked(updateCharacterDescription).mockResolvedValue({ success: false, errorCodes: ["CHARACTER_NOTES_TOO_LONG"] });
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole("button", { name: "Saját jegyzetek szerkesztése" }));
+        await userEvent.type(canvas.getByRole("textbox", { name: "Saját jegyzetek" }), "Túl hosszú jegyzet");
+        await userEvent.click(canvas.getByRole("button", { name: "Mentés" }));
+    },
+};

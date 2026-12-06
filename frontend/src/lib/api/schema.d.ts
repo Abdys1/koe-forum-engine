@@ -783,7 +783,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the details of any character */
+        /**
+         * Get the details of any character
+         * @description The private description fields (backstory, secrets, notes) are only returned to the owner of the character
+         */
         get: {
             parameters: {
                 query?: never;
@@ -801,7 +804,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Character"];
+                        "application/json": components["schemas"]["CharacterDetails"];
                     };
                 };
                 /** @description The id is not an integer */
@@ -827,7 +830,68 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update one of the current user's characters
+         * @description Only the given fields are changed; currently only the description fields can be updated, other fields are ignored. The description fields are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        appearance?: string;
+                        backstory?: string | null;
+                        secrets?: string | null;
+                        notes?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated character */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CharacterDetails"];
+                    };
+                };
+                /** @description The id is not an integer, no updatable field is given, or a field is invalid */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationErrors"];
+                    };
+                };
+                /** @description The character belongs to another user */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorCode"];
+                    };
+                };
+                /** @description The character does not exist */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorCode"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/characters/{id}/equipment": {
@@ -1154,6 +1218,18 @@ export interface components {
                 name: string;
             };
             imageUrl: string;
+        };
+        CharacterDetails: components["schemas"]["Character"] & {
+            /** @description Public description of the character's appearance */
+            appearance: string | null;
+            /** @description Whether the character belongs to the current user */
+            isOwn: boolean;
+            /** @description Only returned to the owner of the character */
+            backstory?: string | null;
+            /** @description Only returned to the owner of the character */
+            secrets?: string | null;
+            /** @description Only returned to the owner of the character */
+            notes?: string | null;
         };
         AuthTokens: {
             accessToken: string;

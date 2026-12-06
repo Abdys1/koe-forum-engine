@@ -1,4 +1,4 @@
-import { CharacterTextLimits, Sex, UPDATABLE_CHARACTER_FIELDS } from "@src/components/character/types";
+import { CharacterDescriptionLimits, Sex, UPDATABLE_CHARACTER_FIELDS } from "@src/components/character/types";
 import { HttpMethod, RouterConfig } from "@src/components/routerconf/router-config";
 import { Cradle } from "@src/container";
 import { ErrorMessages } from "@src/messages";
@@ -23,22 +23,22 @@ const imageValidation = body('image').custom((_value, { req }) => {
     return true;
 });
 
-const textField = (field: string) =>
-    body(field).optional().isString().withMessage(ErrorMessages.CHARACTER_TEXT_INVALID).bail().trim();
+const descriptionField = (field: string) =>
+    body(field).optional().isString().withMessage(ErrorMessages.CHARACTER_DESCRIPTION_INVALID).bail().trim();
 
-const clearableTextField = (field: string, tooLongMessage: string) =>
-    body(field).optional({ values: 'null' }).isString().withMessage(ErrorMessages.CHARACTER_TEXT_INVALID).bail().trim()
-        .notEmpty().withMessage(ErrorMessages.CHARACTER_TEXT_EMPTY).bail()
-        .isLength({ max: CharacterTextLimits.TEXT_MAX_LENGTH }).withMessage(tooLongMessage);
+const clearableDescriptionField = (field: string, tooLongMessage: string) =>
+    body(field).optional({ values: 'null' }).isString().withMessage(ErrorMessages.CHARACTER_DESCRIPTION_INVALID).bail().trim()
+        .notEmpty().withMessage(ErrorMessages.CHARACTER_DESCRIPTION_EMPTY).bail()
+        .isLength({ max: CharacterDescriptionLimits.DESCRIPTION_MAX_LENGTH }).withMessage(tooLongMessage);
 
 const updateValidation = [
     body().custom((value) => UPDATABLE_CHARACTER_FIELDS.some((field) => value?.[field] !== undefined)).withMessage(ErrorMessages.CHARACTER_CHANGES_EMPTY),
-    textField('appearance')
-        .isLength({ min: CharacterTextLimits.APPEARANCE_MIN_LENGTH, max: CharacterTextLimits.APPEARANCE_MAX_LENGTH })
+    descriptionField('appearance')
+        .isLength({ min: CharacterDescriptionLimits.APPEARANCE_MIN_LENGTH, max: CharacterDescriptionLimits.APPEARANCE_MAX_LENGTH })
         .withMessage(ErrorMessages.CHARACTER_APPEARANCE_INVALID_LENGTH),
-    clearableTextField('backstory', ErrorMessages.CHARACTER_BACKSTORY_TOO_LONG),
-    clearableTextField('secrets', ErrorMessages.CHARACTER_SECRETS_TOO_LONG),
-    clearableTextField('notes', ErrorMessages.CHARACTER_NOTES_TOO_LONG)
+    clearableDescriptionField('backstory', ErrorMessages.CHARACTER_BACKSTORY_TOO_LONG),
+    clearableDescriptionField('secrets', ErrorMessages.CHARACTER_SECRETS_TOO_LONG),
+    clearableDescriptionField('notes', ErrorMessages.CHARACTER_NOTES_TOO_LONG)
 ];
 
 /**
@@ -202,7 +202,7 @@ const updateValidation = [
  *   get:
  *     tags: [Character]
  *     summary: Get the details of any character
- *     description: The private texts (backstory, secrets, notes) are only returned to the owner of the character
+ *     description: The private description fields (backstory, secrets, notes) are only returned to the owner of the character
  *     parameters:
  *       - in: path
  *         name: id
@@ -227,7 +227,7 @@ const updateValidation = [
  *   patch:
  *     tags: [Character]
  *     summary: Update one of the current user's characters
- *     description: Only the given fields are changed; currently only the descriptive texts can be updated, other fields are ignored. The texts are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.
+ *     description: Only the given fields are changed; currently only the description fields can be updated, other fields are ignored. The description fields are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.
  *     parameters:
  *       - in: path
  *         name: id

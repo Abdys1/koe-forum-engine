@@ -77,7 +77,7 @@ Use cases get repositories as `RepositoryProvider<R>`: `get()` outside, `inTrans
 
 ### Structure and boundaries (enforced by `boundaries/*` in `.eslintrc.json`)
 
-- `components/atoms|molecules|organisms/<domain>|templates/<Name>/`: presentation only, each with `<Name>.tsx`, `<Name>.css.ts`, `<Name>.stories.tsx`.
+- `components/atoms|molecules|organisms/<domain>|templates/<Name>/`: presentation only, each with `<Name>.tsx`, `<Name>.css.ts` and, except templates, `<Name>.stories.tsx`. Templates have no stories.
 - `features/<domain>/`: logic without markup: `model/` (types, pure functions, `__fixtures__/`), `hooks/`, `actions/` (server actions), `queries/`.
 - `lib/`: API clients and auth. `utils/`: dependency-free helpers. `hooks/`: generic UI hooks. `styles/`: tokens.
 - `app/`: routing only; pages load data via `features/*/queries` and render a template.
@@ -85,10 +85,12 @@ Use cases get repositories as `RepositoryProvider<R>`: `get()` outside, `inTrans
 
 ### Component rules
 
-- An organism needing the session, router or server actions is split into a thin container (calls `features/*/hooks`) and a presentational `<Name>View`; stories target the view. Templates get containers as `ReactNode` slots from the page.
+- Organisms may call `features/*/hooks` that use server actions. In Storybook every such action is mocked: register it with `sb.mock(import("../src/features/<domain>/actions/<name>.ts"))` in `.storybook/preview.tsx` and add a manual mock in `features/<domain>/actions/__mocks__/<name>.ts` (automocking still loads the real module, which breaks in the browser); stories override it with `mocked(action)` in `beforeEach`.
+- An organism needing the session is split into a thin container (calls `features/*/hooks`) and a presentational `<Name>View`; stories target the view.
 - Atoms/molecules rendering domain data declare their own minimal prop type and take domain labels/options as props.
 - Icons always via the `Icon` atom. Styles use tokens from `styles/tokens.ts`, never raw colors; `styles/shared.css.ts` holds only generic styles; style files never import components.
 - Every new atom, molecule and organism gets a story.
+- An organism folder may hold private sub-components (`<Sub>/<Sub>.tsx`, `<Sub>.css.ts`) used only by that organism and needing its domain logic; they get no own story, the organism's story covers them. A part that is domain-agnostic, or becomes so by taking ready-made names and links as props (mapped by a `features/*/model` function), is an atom or molecule instead.
 
 ### Data and logic
 

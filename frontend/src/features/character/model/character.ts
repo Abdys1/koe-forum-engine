@@ -1,6 +1,6 @@
 import type { SelectableSex } from "@/features/character/model/sex";
 import { toSelectableSex } from "@/features/character/model/sex";
-import { CharacterDetails } from "@/lib/api/character/types";
+import { CharacterSheetDetails } from "@/lib/api/character/types";
 import { PostCharacter } from "@/lib/api/posts/types";
 
 export interface CharacterQuote {
@@ -9,22 +9,37 @@ export interface CharacterQuote {
     postNumber: number
 }
 
-export interface Character extends PostCharacter {
-    raceName: string,
-    sex: SelectableSex,
+export interface CharacterDescription {
     appearance?: string,
     backstory?: string,
     secrets?: string,
-    notes?: string,
+    notes?: string
+}
+
+export interface Character extends PostCharacter, CharacterDescription {
+    raceName: string,
+    sex: SelectableSex,
+    isOwn: boolean,
     quote?: CharacterQuote
 }
 
-export function toCharacter(details: CharacterDetails): Character {
+export function toCharacterDescription(details: CharacterSheetDetails): CharacterDescription {
+    return {
+        appearance: details.appearance ?? undefined,
+        backstory: details.backstory ?? undefined,
+        secrets: details.secrets ?? undefined,
+        notes: details.notes ?? undefined
+    };
+}
+
+export function toCharacter(details: CharacterSheetDetails): Character {
     return {
         id: String(details.id),
         name: details.name,
         imageUrl: details.imageUrl,
         raceName: details.race.name,
-        sex: toSelectableSex(details.sex)
+        sex: toSelectableSex(details.sex),
+        isOwn: details.isOwn,
+        ...toCharacterDescription(details)
     };
 }

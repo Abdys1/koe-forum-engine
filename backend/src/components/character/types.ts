@@ -11,10 +11,10 @@ export interface CharacterRegistrationRequestDto {
   equipmentIds?: number[];
 }
 
-export const CharacterTextLimits = {
+export const CharacterDescriptionLimits = {
   APPEARANCE_MIN_LENGTH: 200,
   APPEARANCE_MAX_LENGTH: 4000,
-  TEXT_MAX_LENGTH: 20000,
+  DESCRIPTION_MAX_LENGTH: 20000,
 } as const;
 
 export const UPDATABLE_CHARACTER_FIELDS = ['appearance', 'backstory', 'secrets', 'notes'] as const;
