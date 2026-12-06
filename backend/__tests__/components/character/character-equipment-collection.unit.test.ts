@@ -16,6 +16,7 @@ describe('CharacterEquipmentCollectionUseCase', () => {
             findById: vi.fn().mockResolvedValue({ id: 3, userId: 7, name: 'Aragorn', race: { id: 1, name: 'Ember' }, sex: 1, imageUrl: '/a.jpg' }),
             findAllCharacterByUserId: vi.fn(),
             existsByCharacterName: vi.fn(),
+            update: vi.fn(),
         };
         equipmentRepository = {
             findAll: vi.fn(),

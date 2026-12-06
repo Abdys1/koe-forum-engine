@@ -22,6 +22,7 @@ describe('CharacterRegistrationUseCase', () => {
             findById: vi.fn(),
             findAllCharacterByUserId: vi.fn(),
             existsByCharacterName: vi.fn(),
+            update: vi.fn(),
         };
         equipmentRepository = {
             findAll: vi.fn(),

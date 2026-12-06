@@ -9,6 +9,7 @@ export const HttpMethod = {
     GET: 'GET',
     POST: 'POST',
     PUT: 'PUT',
+    PATCH: 'PATCH',
     DELETE: 'DELETE'
 } as const;
 
@@ -71,6 +72,9 @@ function addRoute(router: Router, method: HttpMethod, path: string, middlewares:
             break;
         case HttpMethod.PUT:
             router.put(path, middlewares, controller);
+            break;
+        case HttpMethod.PATCH:
+            router.patch(path, middlewares, controller);
             break;
         case HttpMethod.DELETE:
             router.delete(path, middlewares, controller);

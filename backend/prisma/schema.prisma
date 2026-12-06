@@ -32,6 +32,10 @@ model Character {
   raceId Int
   race Race @relation(fields: [raceId], references: [id], onDelete: Restrict)
   imageUrl String
+  appearance String?
+  backstory String?
+  secrets String?
+  notes String?
   equipment CharacterEquipment[]
 
   @@index([raceId])

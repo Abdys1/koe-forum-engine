@@ -1,5 +1,5 @@
 import { Character as CharacterRecord } from "@prisma/client";
-import Character, { CharacterRace, NewCharacter } from "@src/components/character/models/character";
+import Character, { CharacterChanges, CharacterRace, NewCharacter } from "@src/components/character/models/character";
 import { CharacterRepository } from "@src/components/character/repositories/types";
 import { DbClient } from "@src/prisma-client";
 
@@ -13,6 +13,10 @@ function toCharacter(record: CharacterRecord & { race: CharacterRace }): Charact
     race: { id: record.race.id, name: record.race.name },
     sex: record.sex,
     imageUrl: record.imageUrl,
+    appearance: record.appearance,
+    backstory: record.backstory,
+    secrets: record.secrets,
+    notes: record.notes,
   };
 }
 
@@ -58,5 +62,14 @@ export default class CharacterRepositoryImpl implements CharacterRepository {
       include: INCLUDE_RACE,
     });
     return toCharacter(created);
+  }
+
+  public async update(id: number, changes: CharacterChanges): Promise<Character> {
+    const updated = await this.db.character.update({
+      where: { id },
+      data: changes,
+      include: INCLUDE_RACE,
+    });
+    return toCharacter(updated);
   }
 }

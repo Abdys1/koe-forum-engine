@@ -89,18 +89,20 @@ describe('Router configurator', () => {
             { path: '/firstRoot', method: 'GET', controller: controllerFunc, public: true },
             { path: '/secondRoot', method: 'POST', controller: controllerFunc },
             { path: '/thirdRoot', method: 'PUT', controller: controllerFunc, public: true },
-            { path: '/4thRoot', method: 'DELETE', controller: controllerFunc, public: true }
+            { path: '/4thRoot', method: 'DELETE', controller: controllerFunc, public: true },
+            { path: '/5thRoot', method: 'PATCH', controller: controllerFunc, public: true }
         ]);
 
         expect(router).toBeTruthy();
 
         const routes = getRoutes(router);
 
-        expect(routes.length).toBe(4);
+        expect(routes.length).toBe(5);
         assertRoute(routes, '/firstRoot', 1, 'GET');
         assertRoute(routes, '/secondRoot', 2, 'POST');
         assertRoute(routes, '/thirdRoot', 1, 'PUT');
         assertRoute(routes, '/4thRoot', 1, 'DELETE');
+        assertRoute(routes, '/5thRoot', 1, 'PATCH');
     });
 
     it('defineRouter should set middlewares', () => {

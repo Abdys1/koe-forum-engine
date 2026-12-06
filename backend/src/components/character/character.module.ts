@@ -5,6 +5,7 @@ import CharacterDetailsUseCaseImpl from "@src/components/character/usecases/deta
 import CharacterEquipmentCollectionUseCaseImpl from "@src/components/character/usecases/equipment_collection/character-equipment-collection";
 import CharacterEquipmentModificationUseCaseImpl from "@src/components/character/usecases/equipment_modification/character-equipment-modification";
 import CharacterEquipmentValidationUseCaseImpl from "@src/components/character/usecases/equipment_validation/character-equipment-validation";
+import CharacterModificationUseCaseImpl from "@src/components/character/usecases/modification/character-modification";
 import CharacterNameAvailabilityUseCaseImpl from "@src/components/character/usecases/name_availability/character-name-availability";
 import CharacterRegistrationUseCaseImpl from "@src/components/character/usecases/registration/character-registration";
 import CharacterUpdateValidatorUseCaseImpl from "@src/components/character/usecases/update_validator/character-update-validator";
@@ -20,6 +21,7 @@ export const characterModule = {
     characterEquipmentModification: asClass(CharacterEquipmentModificationUseCaseImpl).singleton(),
     characterNameAvailability: asClass(CharacterNameAvailabilityUseCaseImpl).singleton(),
     characterRegistration: asClass(CharacterRegistrationUseCaseImpl).singleton(),
+    characterModification: asClass(CharacterModificationUseCaseImpl).singleton(),
     characterUpdateValidator: asClass(CharacterUpdateValidatorUseCaseImpl).singleton(),
     characterController: asClass(CharacterController).singleton(),
 };

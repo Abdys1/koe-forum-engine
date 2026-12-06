@@ -14,6 +14,7 @@ describe('CharacterNameAvailabilityUseCase', () => {
             findById: vi.fn(),
             findAllCharacterByUserId: vi.fn(),
             existsByCharacterName: vi.fn().mockResolvedValue(false),
+            update: vi.fn(),
         };
         characterNameAvailability = new CharacterNameAvailabilityUseCaseImpl(fakeRepositoryProvider(characterRepository));
     });

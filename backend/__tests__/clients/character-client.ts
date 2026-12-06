@@ -48,6 +48,12 @@ class CharacterClient extends BaseClient {
         return this.request.get(`${CharacterClient.BASE_URL}/${characterId}`).set(await this.getAuthorizationHeader({ username }));
     }
 
+    public async updateCharacter(username: string, characterId: number | string, changes: Record<string, unknown>): Promise<Response> {
+        return this.request.patch(`${CharacterClient.BASE_URL}/${characterId}`)
+            .set(await this.getAuthorizationHeader({ username }))
+            .send(changes);
+    }
+
     public async getCharacterEquipment(username: string, characterId: number | string): Promise<Response> {
         return this.request.get(`${CharacterClient.BASE_URL}/${characterId}/equipment`).set(await this.getAuthorizationHeader({ username }));
     }

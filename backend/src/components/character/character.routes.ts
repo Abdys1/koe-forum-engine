@@ -1,4 +1,4 @@
-import { Sex } from "@src/components/character/types";
+import { CharacterTextLimits, Sex, UPDATABLE_CHARACTER_FIELDS } from "@src/components/character/types";
 import { HttpMethod, RouterConfig } from "@src/components/routerconf/router-config";
 import { Cradle } from "@src/container";
 import { ErrorMessages } from "@src/messages";
@@ -22,6 +22,24 @@ const imageValidation = body('image').custom((_value, { req }) => {
     }
     return true;
 });
+
+const textField = (field: string) =>
+    body(field).optional().isString().withMessage(ErrorMessages.CHARACTER_TEXT_INVALID).bail().trim();
+
+const clearableTextField = (field: string, tooLongMessage: string) =>
+    body(field).optional({ values: 'null' }).isString().withMessage(ErrorMessages.CHARACTER_TEXT_INVALID).bail().trim()
+        .notEmpty().withMessage(ErrorMessages.CHARACTER_TEXT_EMPTY).bail()
+        .isLength({ max: CharacterTextLimits.TEXT_MAX_LENGTH }).withMessage(tooLongMessage);
+
+const updateValidation = [
+    body().custom((value) => UPDATABLE_CHARACTER_FIELDS.some((field) => value?.[field] !== undefined)).withMessage(ErrorMessages.CHARACTER_CHANGES_EMPTY),
+    textField('appearance')
+        .isLength({ min: CharacterTextLimits.APPEARANCE_MIN_LENGTH, max: CharacterTextLimits.APPEARANCE_MAX_LENGTH })
+        .withMessage(ErrorMessages.CHARACTER_APPEARANCE_INVALID_LENGTH),
+    clearableTextField('backstory', ErrorMessages.CHARACTER_BACKSTORY_TOO_LONG),
+    clearableTextField('secrets', ErrorMessages.CHARACTER_SECRETS_TOO_LONG),
+    clearableTextField('notes', ErrorMessages.CHARACTER_NOTES_TOO_LONG)
+];
 
 /**
  * @openapi
@@ -49,6 +67,31 @@ const imageValidation = body('image').custom((_value, { req }) => {
  *               type: string
  *         imageUrl:
  *           type: string
+ *     CharacterDetails:
+ *       allOf:
+ *         - $ref: '#/components/schemas/Character'
+ *         - type: object
+ *           required: [appearance, isOwn]
+ *           properties:
+ *             appearance:
+ *               type: string
+ *               nullable: true
+ *               description: Public description of the character's appearance
+ *             isOwn:
+ *               type: boolean
+ *               description: Whether the character belongs to the current user
+ *             backstory:
+ *               type: string
+ *               nullable: true
+ *               description: Only returned to the owner of the character
+ *             secrets:
+ *               type: string
+ *               nullable: true
+ *               description: Only returned to the owner of the character
+ *             notes:
+ *               type: string
+ *               nullable: true
+ *               description: Only returned to the owner of the character
  */
 
 /**
@@ -159,6 +202,7 @@ const imageValidation = body('image').custom((_value, { req }) => {
  *   get:
  *     tags: [Character]
  *     summary: Get the details of any character
+ *     description: The private texts (backstory, secrets, notes) are only returned to the owner of the character
  *     parameters:
  *       - in: path
  *         name: id
@@ -171,9 +215,71 @@ const imageValidation = body('image').custom((_value, { req }) => {
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/Character'
+ *               $ref: '#/components/schemas/CharacterDetails'
  *       400:
  *         description: The id is not an integer
+ *       404:
+ *         description: The character does not exist
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorCode'
+ *   patch:
+ *     tags: [Character]
+ *     summary: Update one of the current user's characters
+ *     description: Only the given fields are changed; currently only the descriptive texts can be updated, other fields are ignored. The texts are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             minProperties: 1
+ *             properties:
+ *               appearance:
+ *                 type: string
+ *                 minLength: 200
+ *                 maxLength: 4000
+ *               backstory:
+ *                 type: string
+ *                 nullable: true
+ *                 minLength: 1
+ *                 maxLength: 20000
+ *               secrets:
+ *                 type: string
+ *                 nullable: true
+ *                 minLength: 1
+ *                 maxLength: 20000
+ *               notes:
+ *                 type: string
+ *                 nullable: true
+ *                 minLength: 1
+ *                 maxLength: 20000
+ *     responses:
+ *       200:
+ *         description: The updated character
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CharacterDetails'
+ *       400:
+ *         description: The id is not an integer, no updatable field is given, or a field is invalid
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ValidationErrors'
+ *       403:
+ *         description: The character belongs to another user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorCode'
  *       404:
  *         description: The character does not exist
  *         content:
@@ -276,6 +382,12 @@ export const characterRoutes = ({ characterController }: Pick<Cradle, 'character
         method: HttpMethod.GET,
         middlewares: [idValidation],
         controller: characterController.getCharacter
+    },
+    {
+        path: '/:id',
+        method: HttpMethod.PATCH,
+        middlewares: [idValidation, ...updateValidation],
+        controller: characterController.updateCharacter
     },
     {
         path: '/:id/equipment',

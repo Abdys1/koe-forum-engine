@@ -21,6 +21,7 @@ describe('CharacterUpdateValidatorUseCase', () => {
             findById: vi.fn(),
             findAllCharacterByUserId: vi.fn(),
             existsByCharacterName: vi.fn().mockResolvedValue(false),
+            update: vi.fn(),
         };
         raceRepository = {
             findAll: vi.fn(),

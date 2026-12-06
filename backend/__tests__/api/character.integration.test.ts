@@ -749,7 +749,207 @@ describe("/api/characters", () => {
         sex: characterReq().sex,
         race: { id: race.id, name: race.name },
         imageUrl: expect.any(String),
+        appearance: null,
+        isOwn: true,
+        backstory: null,
+        secrets: null,
+        notes: null,
       });
+    });
+
+    it("when another user requests the character then should return only its public texts", async () => {
+      const owner = await saveTestUserToDb();
+      const otherUser = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, allTexts());
+
+      const resp = await characterClient.getCharacter(otherUser.username, characterId);
+
+      expect(resp.status).toBe(200);
+      expect(resp.body.appearance).toBe(APPEARANCE);
+      expect(resp.body.isOwn).toBe(false);
+      expect(resp.body).not.toHaveProperty("backstory");
+      expect(resp.body).not.toHaveProperty("secrets");
+      expect(resp.body).not.toHaveProperty("notes");
+    });
+  });
+
+  describe("PATCH /:id", () => {
+    it("when set every text then should return and store them", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, allTexts());
+
+      expect(resp.status).toBe(200);
+      expect(resp.body).toEqual(expect.objectContaining({ id: characterId, isOwn: true, ...allTexts() }));
+      const stored = await characterClient.getCharacter(owner.username, characterId);
+      expect(stored.body).toEqual(expect.objectContaining(allTexts()));
+    });
+
+    it("when set one text then the others should be kept", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, allTexts());
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: "Új jegyzet" });
+
+      expect(resp.status).toBe(200);
+      expect(resp.body).toEqual(expect.objectContaining({ ...allTexts(), notes: "Új jegyzet" }));
+    });
+
+    it("when set a text surrounded by whitespace then should store it trimmed", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: "  Északon nőtt fel.\n " });
+
+      expect(resp.status).toBe(200);
+      expect(resp.body.backstory).toBe("Északon nőtt fel.");
+    });
+
+    it("when set a private text to null then should clear it", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, allTexts());
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: null, secrets: null, notes: null });
+
+      expect(resp.status).toBe(200);
+      expect(resp.body).toEqual(expect.objectContaining({ appearance: APPEARANCE, backstory: null, secrets: null, notes: null }));
+    });
+
+    it("when set an empty private text then should return text empty error and keep the texts", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, allTexts());
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: " ", secrets: "", notes: "\n" });
+
+      assertFieldError(resp, "backstory", [ErrorMessages.CHARACTER_TEXT_EMPTY]);
+      assertFieldError(resp, "secrets", [ErrorMessages.CHARACTER_TEXT_EMPTY]);
+      assertFieldError(resp, "notes", [ErrorMessages.CHARACTER_TEXT_EMPTY]);
+      const stored = await characterClient.getCharacter(owner.username, characterId);
+      expect(stored.body).toEqual(expect.objectContaining(allTexts()));
+    });
+
+    it("when set the appearance to null then should return text invalid error and keep it", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, { appearance: APPEARANCE });
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: null });
+
+      assertFieldError(resp, "appearance", [ErrorMessages.CHARACTER_TEXT_INVALID]);
+      const stored = await characterClient.getCharacter(owner.username, characterId);
+      expect(stored.body.appearance).toBe(APPEARANCE);
+    });
+
+    it("when clear the appearance then should return appearance invalid length error and keep it", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      await characterClient.updateCharacter(owner.username, characterId, { appearance: APPEARANCE });
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "" });
+
+      assertFieldError(resp, "appearance", [ErrorMessages.CHARACTER_APPEARANCE_INVALID_LENGTH]);
+      const stored = await characterClient.getCharacter(owner.username, characterId);
+      expect(stored.body.appearance).toBe(APPEARANCE);
+    });
+
+    it("when the appearance is too short after trimming then should return appearance invalid length error", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: ` ${"a".repeat(199)} ` });
+
+      assertFieldError(resp, "appearance", [ErrorMessages.CHARACTER_APPEARANCE_INVALID_LENGTH]);
+    });
+
+    it("when the appearance is too long then should return appearance invalid length error", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "a".repeat(4001) });
+
+      assertFieldError(resp, "appearance", [ErrorMessages.CHARACTER_APPEARANCE_INVALID_LENGTH]);
+    });
+
+    it("when the appearance has the maximal length then should store it", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "a".repeat(4000) });
+
+      expect(resp.status).toBe(200);
+    });
+
+    it("when the private texts are too long then should return the too long errors", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+      const tooLong = "a".repeat(20001);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: tooLong, secrets: tooLong, notes: tooLong });
+
+      assertFieldError(resp, "backstory", [ErrorMessages.CHARACTER_BACKSTORY_TOO_LONG]);
+      assertFieldError(resp, "secrets", [ErrorMessages.CHARACTER_SECRETS_TOO_LONG]);
+      assertFieldError(resp, "notes", [ErrorMessages.CHARACTER_NOTES_TOO_LONG]);
+    });
+
+    it("when a private text has the maximal length then should store it", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: "a".repeat(20000) });
+
+      expect(resp.status).toBe(200);
+    });
+
+    it("when a text is not a string then should return text invalid error", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: 42 });
+
+      assertFieldError(resp, "notes", [ErrorMessages.CHARACTER_TEXT_INVALID]);
+    });
+
+    it("when no text is given then should return texts empty error", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { name: "Más név" });
+
+      assertFieldError(resp, "", [ErrorMessages.CHARACTER_CHANGES_EMPTY]);
+    });
+
+    it("when the character belongs to another user then should return character not owned error and keep the texts", async () => {
+      const owner = await saveTestUserToDb();
+      const otherUser = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(otherUser.username, characterId, { notes: "Idegen jegyzet" });
+
+      expect(resp.status).toBe(403);
+      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_NOT_OWNED });
+      expect((await db.character.findUnique({ where: { id: characterId } }))?.notes).toBeNull();
+    });
+
+    it("when the character does not exist then should return character not exists error", async () => {
+      const user = await saveTestUserToDb();
+
+      const resp = await characterClient.updateCharacter(user.username, 999999, { notes: "Jegyzet" });
+
+      expect(resp.status).toBe(404);
+      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_NOT_EXISTS });
+    });
+
+    it("when the id is not an integer then should return validation error", async () => {
+      const user = await saveTestUserToDb();
+
+      const resp = await characterClient.updateCharacter(user.username, "abc", { notes: "Jegyzet" });
+
+      assertFieldError(resp, "id", [ErrorMessages.CHARACTER_NOT_EXISTS]);
     });
   });
 
@@ -896,6 +1096,17 @@ describe("/api/characters", () => {
 });
 
 let race: { id: number, name: string };
+
+const APPEARANCE = "Magas, szikár alak, sötét köpenyben. ".repeat(6).trim();
+
+function allTexts() {
+  return {
+    appearance: APPEARANCE,
+    backstory: "Északon nőtt fel, a kószák között.",
+    secrets: "Ő a trón örököse.",
+    notes: "Kardot kell javíttatni.",
+  };
+}
 
 function characterReq(
   overrides: Partial<CharacterRegistrationRequestDto> = {},

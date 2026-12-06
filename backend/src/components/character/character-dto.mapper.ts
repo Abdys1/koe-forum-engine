@@ -1,4 +1,5 @@
-import { CharacterRegistrationRequestDto } from "@src/components/character/types";
+import { CharacterChanges } from "@src/components/character/models/character";
+import { CharacterRegistrationRequestDto, CharacterUpdateRequestDto } from "@src/components/character/types";
 import { CreateCharacterInput } from "@src/components/character/usecases/registration/types";
 import { UploadedFile } from "@src/components/storage";
 
@@ -23,6 +24,15 @@ export default class CharacterRegistrationRequestMapper {
             sex: dto.sex,
             raceId: dto.raceId,
             equipmentIds: CharacterRegistrationRequestMapper.toEquipmentIds(dto)
+        };
+    }
+
+    static toCharacterChanges(dto: CharacterUpdateRequestDto): CharacterChanges {
+        return {
+            appearance: dto.appearance,
+            backstory: dto.backstory,
+            secrets: dto.secrets,
+            notes: dto.notes
         };
     }
 

@@ -1,4 +1,5 @@
 import { CharacterRepository } from "@src/components/character/repositories/types";
+import { toCharacterDetails } from "@src/components/character/usecases/details/mapper";
 import {
     CharacterDetailsInput,
     CharacterDetailsOutput,
@@ -16,15 +17,6 @@ export default class CharacterDetailsUseCaseImpl implements CharacterDetailsUseC
             return { status: CharacterDetailsResult.NOT_FOUND };
         }
 
-        return {
-            status: CharacterDetailsResult.FOUND,
-            character: {
-                id: input.characterId,
-                name: character.name,
-                sex: character.sex,
-                race: character.race,
-                imageUrl: character.imageUrl
-            }
-        };
+        return { status: CharacterDetailsResult.FOUND, character: toCharacterDetails(character, input.viewerId) };
     };
 }

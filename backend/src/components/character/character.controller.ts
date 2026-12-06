@@ -3,6 +3,7 @@ import { CharacterCollectionUseCase } from "@src/components/character/usecases/c
 import { CharacterDetailsResult, CharacterDetailsUseCase } from "@src/components/character/usecases/details/types";
 import { CharacterEquipmentCollectionResult, CharacterEquipmentCollectionUseCase } from "@src/components/character/usecases/equipment_collection/types";
 import { CharacterEquipmentModificationResult, CharacterEquipmentModificationUseCase } from "@src/components/character/usecases/equipment_modification/types";
+import { CharacterModificationResult, CharacterModificationUseCase } from "@src/components/character/usecases/modification/types";
 import { CharacterNameAvailabilityResult, CharacterNameAvailabilityUseCase } from "@src/components/character/usecases/name_availability/types";
 import { CharacterRegistrationUseCase, CreateCharacterInput } from "@src/components/character/usecases/registration/types";
 import { CharacterUpdateValidatorUseCase, ValidateCharacterUpdateResult } from "@src/components/character/usecases/update_validator/types";
@@ -17,7 +18,8 @@ export default class CharacterController {
         private readonly characterUpdateValidator: CharacterUpdateValidatorUseCase,
         private readonly characterEquipmentCollection: CharacterEquipmentCollectionUseCase,
         private readonly characterEquipmentModification: CharacterEquipmentModificationUseCase,
-        private readonly characterNameAvailability: CharacterNameAvailabilityUseCase
+        private readonly characterNameAvailability: CharacterNameAvailabilityUseCase,
+        private readonly characterModification: CharacterModificationUseCase
     ) {}
 
     createCharacter = async (req: Request, res: Response): Promise<void> => {
@@ -67,7 +69,8 @@ export default class CharacterController {
 
     getCharacter = async (req: Request, res: Response): Promise<void> => {
         const { status, character } = await this.characterDetails.execute({
-            characterId: Number(req.params.id)
+            characterId: Number(req.params.id),
+            viewerId: req.user.id
         });
 
         if (status === CharacterDetailsResult.NOT_FOUND) {
@@ -75,6 +78,25 @@ export default class CharacterController {
             return;
         }
         res.status(200).send(character);
+    }
+
+    updateCharacter = async (req: Request, res: Response): Promise<void> => {
+        const { status, character } = await this.characterModification.execute({
+            characterId: Number(req.params.id),
+            userId: req.user.id,
+            changes: CharacterRegistrationRequestMapper.toCharacterChanges(req.body)
+        });
+
+        switch (status) {
+            case CharacterModificationResult.NOT_FOUND:
+                res.status(404).json({ errorCode: ErrorMessages.CHARACTER_NOT_EXISTS });
+                return;
+            case CharacterModificationResult.NOT_OWNED:
+                res.status(403).json({ errorCode: ErrorMessages.CHARACTER_NOT_OWNED });
+                return;
+            default:
+                res.status(200).send(character);
+        }
     }
 
     listCharacterEquipment = async (req: Request, res: Response): Promise<void> => {

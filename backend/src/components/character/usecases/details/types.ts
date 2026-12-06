@@ -6,7 +6,8 @@ export interface CharacterDetailsUseCase {
 }
 
 export interface CharacterDetailsInput {
-    characterId: number
+    characterId: number,
+    viewerId: number
 }
 
 export interface CharacterDetails {
@@ -14,7 +15,12 @@ export interface CharacterDetails {
     name: string,
     sex: Sex,
     race: CharacterRace,
-    imageUrl: string
+    imageUrl: string,
+    appearance: string | null,
+    isOwn: boolean,
+    backstory?: string | null,
+    secrets?: string | null,
+    notes?: string | null
 }
 
 export interface CharacterDetailsOutput {

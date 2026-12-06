@@ -23,6 +23,7 @@ describe('ActiveCharacterSelectionUseCase', () => {
             findById: vi.fn().mockResolvedValue({ id: 3, userId: 7, name: 'Aragorn', race: { id: 1, name: 'Ember' }, sex: 1, imageUrl: '/a.jpg' }),
             findAllCharacterByUserId: vi.fn(),
             existsByCharacterName: vi.fn(),
+            update: vi.fn(),
         };
         activeCharacterSelection = new ActiveCharacterSelectionUseCaseImpl(
             fakeRepositoryProvider(userRepository),
@@ -40,7 +41,7 @@ describe('ActiveCharacterSelectionUseCase', () => {
         });
 
         it('should return NOT_OWNED and not select when the character belongs to another user', async () => {
-            characterRepository.findById.mockResolvedValue({ id: 3, userId: 8, name: 'Legolas', race: { id: 2, name: 'Elf' }, sex: 1, imageUrl: '/l.jpg' });
+            characterRepository.findById.mockResolvedValue({ id: 3, userId: 8, name: 'Legolas', race: { id: 2, name: 'Elf' }, sex: 1, imageUrl: '/l.jpg', appearance: null, backstory: null, secrets: null, notes: null });
 
             const result = await activeCharacterSelection.execute({ userId: 7, characterId: 3 });
 

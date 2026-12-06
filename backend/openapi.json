@@ -238,6 +238,46 @@
           }
         }
       },
+      "CharacterDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Character"
+          },
+          {
+            "type": "object",
+            "required": [
+              "appearance",
+              "isOwn"
+            ],
+            "properties": {
+              "appearance": {
+                "type": "string",
+                "nullable": true,
+                "description": "Public description of the character's appearance"
+              },
+              "isOwn": {
+                "type": "boolean",
+                "description": "Whether the character belongs to the current user"
+              },
+              "backstory": {
+                "type": "string",
+                "nullable": true,
+                "description": "Only returned to the owner of the character"
+              },
+              "secrets": {
+                "type": "string",
+                "nullable": true,
+                "description": "Only returned to the owner of the character"
+              },
+              "notes": {
+                "type": "string",
+                "nullable": true,
+                "description": "Only returned to the owner of the character"
+              }
+            }
+          }
+        ]
+      },
       "AuthTokens": {
         "type": "object",
         "required": [
@@ -1013,6 +1053,7 @@
           "Character"
         ],
         "summary": "Get the details of any character",
+        "description": "The private texts (backstory, secrets, notes) are only returned to the owner of the character",
         "parameters": [
           {
             "in": "path",
@@ -1029,13 +1070,108 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Character"
+                  "$ref": "#/components/schemas/CharacterDetails"
                 }
               }
             }
           },
           "400": {
             "description": "The id is not an integer"
+          },
+          "404": {
+            "description": "The character does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCode"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Character"
+        ],
+        "summary": "Update one of the current user's characters",
+        "description": "Only the given fields are changed; currently only the descriptive texts can be updated, other fields are ignored. The texts are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "appearance": {
+                    "type": "string",
+                    "minLength": 200,
+                    "maxLength": 4000
+                  },
+                  "backstory": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "secrets": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "notes": {
+                    "type": "string",
+                    "nullable": true,
+                    "minLength": 1,
+                    "maxLength": 20000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated character",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CharacterDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not an integer, no updatable field is given, or a field is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrors"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The character belongs to another user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorCode"
+                }
+              }
+            }
           },
           "404": {
             "description": "The character does not exist",
