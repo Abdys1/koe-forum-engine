@@ -52,6 +52,13 @@ export const Owner: Story = {
     },
 };
 
+export const InactiveOwner: Story = {
+    args: {
+        ...Owner.args,
+        canEdit: false,
+    },
+};
+
 export const SaveFailed: Story = {
     args: Owner.args,
     beforeEach: () => {

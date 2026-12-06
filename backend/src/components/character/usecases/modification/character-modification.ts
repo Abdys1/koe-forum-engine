@@ -7,9 +7,13 @@ import {
     ModifyCharacterOutput
 } from "@src/components/character/usecases/modification/types";
 import { RepositoryProvider } from "@src/components/transaction/types";
+import { UserRepository } from "@src/components/user/repositories/types";
 
 export default class CharacterModificationUseCaseImpl implements CharacterModificationUseCase {
-    constructor(private readonly characterRepositories: RepositoryProvider<CharacterRepository>) {}
+    constructor(
+        private readonly characterRepositories: RepositoryProvider<CharacterRepository>,
+        private readonly userRepositories: RepositoryProvider<UserRepository>
+    ) {}
 
     public execute = async (input: ModifyCharacterInput): Promise<ModifyCharacterOutput> => {
         const character = await this.characterRepositories.get().findById(input.characterId);
@@ -18,6 +22,10 @@ export default class CharacterModificationUseCaseImpl implements CharacterModifi
         }
         if (character.userId !== input.userId) {
             return { status: CharacterModificationResult.NOT_OWNED };
+        }
+        const user = await this.userRepositories.get().findProfileById(input.userId);
+        if (user?.activeCharacterId !== input.characterId) {
+            return { status: CharacterModificationResult.NOT_ACTIVE };
         }
 
         const updated = await this.characterRepositories.get().update(input.characterId, input.changes);

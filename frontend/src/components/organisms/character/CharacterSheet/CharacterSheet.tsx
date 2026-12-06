@@ -103,7 +103,7 @@ export default function CharacterSheet({ character, activity, gearOverview, canE
                             editHint="Mit rejteget a karaktered a világ elől, és mire vágyik igazán? A mesélők ezekből szőhetnek számára személyes szálakat a történetbe."/>
                     }
 
-                    {canEdit &&
+                    {canViewPrivate &&
                         <EditableTextSection title="Saját jegyzetek" value={description.notes} onSave={value => saveDescription("notes", value)} canEdit={canEdit} maxLength={CHARACTER_DESCRIPTION_MAX_LENGTH}
                             emptyText="Még nincsenek jegyzeteid ehhez a karakterhez."
                             info="A jegyzeteidet csak te látod." className={styles.privateColumn}/>

@@ -43,3 +43,7 @@ export function toCharacter(details: CharacterSheetDetails): Character {
         ...toCharacterDescription(details)
     };
 }
+
+export function canEditCharacterSheet(character: Character, activeCharacterId: number | null): boolean {
+    return character.isOwn && character.id === String(activeCharacterId);
+}

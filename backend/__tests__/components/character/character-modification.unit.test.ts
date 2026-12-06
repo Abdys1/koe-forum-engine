@@ -2,6 +2,7 @@ import Character from '@src/components/character/models/character';
 import { CharacterRepository } from '@src/components/character/repositories/types';
 import CharacterModificationUseCaseImpl from '@src/components/character/usecases/modification/character-modification';
 import { CharacterModificationResult, CharacterModificationUseCase } from '@src/components/character/usecases/modification/types';
+import { UserRepository } from '@src/components/user/repositories/types';
 import { fakeRepositoryProvider } from '@test/utils/fake-repository-provider';
 import { beforeEach, describe, expect, it, Mocked, vi } from 'vitest';
 
@@ -21,6 +22,7 @@ describe('CharacterModificationUseCase', () => {
         notes: null
     };
     let characterRepository: Mocked<CharacterRepository>;
+    let userRepository: Mocked<UserRepository>;
     let characterModification: CharacterModificationUseCase;
 
     beforeEach(() => {
@@ -31,7 +33,11 @@ describe('CharacterModificationUseCase', () => {
             existsByCharacterName: vi.fn(),
             update: vi.fn().mockImplementation(async (_id, changes) => ({ ...character, ...changes })),
         };
-        characterModification = new CharacterModificationUseCaseImpl(fakeRepositoryProvider(characterRepository));
+        userRepository = {
+            findProfileById: vi.fn().mockResolvedValue({ id: OWNER_ID, username: 'owner', activeCharacterId: CHARACTER_ID }),
+            setActiveCharacter: vi.fn()
+        };
+        characterModification = new CharacterModificationUseCaseImpl(fakeRepositoryProvider(characterRepository), fakeRepositoryProvider(userRepository));
     });
 
     describe('execute()', () => {
@@ -65,6 +71,25 @@ describe('CharacterModificationUseCase', () => {
             const result = await characterModification.execute({ characterId: CHARACTER_ID, userId: OWNER_ID + 1, changes: { notes: 'Jegyzet' } });
 
             expect(result).toEqual({ status: CharacterModificationResult.NOT_OWNED });
+            expect(characterRepository.update).not.toHaveBeenCalled();
+        });
+
+        it('should return NOT_ACTIVE when another character of the user is active', async () => {
+            userRepository.findProfileById.mockResolvedValue({ id: OWNER_ID, username: 'owner', activeCharacterId: CHARACTER_ID + 1 });
+
+            const result = await characterModification.execute({ characterId: CHARACTER_ID, userId: OWNER_ID, changes: { notes: 'Jegyzet' } });
+
+            expect(userRepository.findProfileById).toHaveBeenCalledWith(OWNER_ID);
+            expect(result).toEqual({ status: CharacterModificationResult.NOT_ACTIVE });
+            expect(characterRepository.update).not.toHaveBeenCalled();
+        });
+
+        it('should return NOT_ACTIVE when the user has no active character', async () => {
+            userRepository.findProfileById.mockResolvedValue({ id: OWNER_ID, username: 'owner', activeCharacterId: null });
+
+            const result = await characterModification.execute({ characterId: CHARACTER_ID, userId: OWNER_ID, changes: { notes: 'Jegyzet' } });
+
+            expect(result).toEqual({ status: CharacterModificationResult.NOT_ACTIVE });
             expect(characterRepository.update).not.toHaveBeenCalled();
         });
 

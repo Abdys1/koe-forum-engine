@@ -5,6 +5,7 @@ import {
 import { ErrorMessages } from "@src/messages";
 import { DEFAULT_MAX_IMAGE_SIZE } from "@src/middlewares/image-upload.middleware";
 import CharacterClient, { testImage } from "@test/clients/character-client";
+import UserClient from "@test/clients/user-client";
 import { db, uploadsDir } from "@test/utils/test-container";
 import {
   saveEquipmentListToDb,
@@ -29,9 +30,11 @@ interface EquipmentResponseItem {
 
 describe("/api/characters", () => {
   let characterClient: CharacterClient;
+  let userClient: UserClient;
 
   beforeAll(async () => {
     characterClient = new CharacterClient();
+    userClient = new UserClient();
   });
 
   beforeEach(async () => {
@@ -760,7 +763,7 @@ describe("/api/characters", () => {
     it("when another user requests the character then should return only its public description fields", async () => {
       const owner = await saveTestUserToDb();
       const otherUser = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
       const resp = await characterClient.getCharacter(otherUser.username, characterId);
@@ -777,7 +780,7 @@ describe("/api/characters", () => {
   describe("PATCH /:id", () => {
     it("when set every description field then should return and store them", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
@@ -789,7 +792,7 @@ describe("/api/characters", () => {
 
     it("when set one description field then the others should be kept", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: "Új jegyzet" });
@@ -800,7 +803,7 @@ describe("/api/characters", () => {
 
     it("when set a description field surrounded by whitespace then should store it trimmed", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: "  Északon nőtt fel.\n " });
 
@@ -810,7 +813,7 @@ describe("/api/characters", () => {
 
     it("when set a private description field to null then should clear it", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: null, secrets: null, notes: null });
@@ -821,7 +824,7 @@ describe("/api/characters", () => {
 
     it("when set an empty private description field then should return description empty error and keep the description", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: " ", secrets: "", notes: "\n" });
@@ -835,7 +838,7 @@ describe("/api/characters", () => {
 
     it("when set the appearance to null then should return description invalid error and keep it", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, { appearance: APPEARANCE });
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: null });
@@ -847,7 +850,7 @@ describe("/api/characters", () => {
 
     it("when clear the appearance then should return appearance invalid length error and keep it", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       await characterClient.updateCharacter(owner.username, characterId, { appearance: APPEARANCE });
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "" });
@@ -859,7 +862,7 @@ describe("/api/characters", () => {
 
     it("when the appearance is too short after trimming then should return appearance invalid length error", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: ` ${"a".repeat(199)} ` });
 
@@ -868,7 +871,7 @@ describe("/api/characters", () => {
 
     it("when the appearance is too long then should return appearance invalid length error", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "a".repeat(4001) });
 
@@ -877,7 +880,7 @@ describe("/api/characters", () => {
 
     it("when the appearance has the maximal length then should store it", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { appearance: "a".repeat(4000) });
 
@@ -886,7 +889,7 @@ describe("/api/characters", () => {
 
     it("when the private description fields are too long then should return the too long errors", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
       const tooLong = "a".repeat(20001);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: tooLong, secrets: tooLong, notes: tooLong });
@@ -898,7 +901,7 @@ describe("/api/characters", () => {
 
     it("when a private description field has the maximal length then should store it", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { backstory: "a".repeat(20000) });
 
@@ -907,7 +910,7 @@ describe("/api/characters", () => {
 
     it("when a description field is not a string then should return description invalid error", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: 42 });
 
@@ -916,17 +919,28 @@ describe("/api/characters", () => {
 
     it("when no description field is given then should return changes empty error", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { name: "Más név" });
 
       assertFieldError(resp, "", [ErrorMessages.CHARACTER_CHANGES_EMPTY]);
     });
 
+    it("when the character is not the active character of the owner then should return character not active error and keep the description", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: "Jegyzet" });
+
+      expect(resp.status).toBe(403);
+      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_NOT_ACTIVE });
+      expect((await db.character.findUnique({ where: { id: characterId } }))?.notes).toBeNull();
+    });
+
     it("when the character belongs to another user then should return character not owned error and keep the description", async () => {
       const owner = await saveTestUserToDb();
       const otherUser = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(otherUser.username, characterId, { notes: "Idegen jegyzet" });
 
@@ -1038,6 +1052,13 @@ describe("/api/characters", () => {
     const resp = await characterClient.createCharacter(user.username, characterReq());
     expect(resp.status).toBe(200);
     return getCharacterIdOf(user.id);
+  }
+
+  async function createActiveCharacterOf(user: { id: number; username: string }): Promise<number> {
+    const characterId = await createCharacterOf(user);
+    const resp = await userClient.setActiveCharacter(user.username, characterId);
+    expect(resp.status).toBe(204);
+    return characterId;
   }
 
   async function getCharacterIdOf(userId: number): Promise<number> {

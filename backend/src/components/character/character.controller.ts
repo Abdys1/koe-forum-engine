@@ -94,6 +94,9 @@ export default class CharacterController {
             case CharacterModificationResult.NOT_OWNED:
                 res.status(403).json({ errorCode: ErrorMessages.CHARACTER_NOT_OWNED });
                 return;
+            case CharacterModificationResult.NOT_ACTIVE:
+                res.status(403).json({ errorCode: ErrorMessages.CHARACTER_NOT_ACTIVE });
+                return;
             default:
                 res.status(200).send(character);
         }

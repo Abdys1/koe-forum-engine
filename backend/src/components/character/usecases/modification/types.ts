@@ -19,5 +19,6 @@ export interface ModifyCharacterOutput {
 export enum CharacterModificationResult {
     UPDATED,
     NOT_FOUND,
-    NOT_OWNED
+    NOT_OWNED,
+    NOT_ACTIVE
 }

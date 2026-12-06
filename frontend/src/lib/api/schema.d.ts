@@ -872,7 +872,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationErrors"];
                     };
                 };
-                /** @description The character belongs to another user */
+                /** @description The character belongs to another user (CHARACTER_NOT_OWNED) or is not the user's active character (CHARACTER_NOT_ACTIVE) */
                 403: {
                     headers: {
                         [name: string]: unknown;
