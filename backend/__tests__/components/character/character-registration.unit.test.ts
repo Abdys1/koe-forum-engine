@@ -3,6 +3,7 @@ import { Sex } from '@src/components/character/types';
 import CharacterRegistrationUseCaseImpl from '@src/components/character/usecases/registration/character-registration';
 import { CharacterRegistrationUseCase, CreateCharacterInput } from '@src/components/character/usecases/registration/types';
 import { EquipmentRepository } from '@src/components/equipment/repositories/types';
+import { RoleRepository } from '@src/components/permission/repositories/types';
 import { StorageService, UploadedFile } from '@src/components/storage';
 import { fakeRepositoryProvider } from '@test/utils/fake-repository-provider';
 import { fakeTransactionManager } from '@test/utils/fake-transaction-manager';
@@ -10,10 +11,12 @@ import { beforeEach, describe, expect, it, Mocked, vi } from 'vitest';
 
 describe('CharacterRegistrationUseCase', () => {
     const CREATED_ID = 11;
+    const DEFAULT_ROLE_ID = 5;
     const IMAGE: UploadedFile = { originalname: 'aragorn.png', mimetype: 'image/png', size: 3, buffer: Buffer.from([1, 2, 3]) };
     let characterRepository: Mocked<CharacterRepository>;
     let equipmentRepository: Mocked<EquipmentRepository>;
     let storageService: Mocked<StorageService>;
+    let roleRepository: Mocked<RoleRepository>;
     let characterRegistration: CharacterRegistrationUseCase;
 
     beforeEach(() => {
@@ -47,11 +50,15 @@ describe('CharacterRegistrationUseCase', () => {
             }),
             delete: vi.fn().mockResolvedValue(undefined),
         };
+        roleRepository = {
+            findDefault: vi.fn().mockResolvedValue({ id: DEFAULT_ROLE_ID, name: 'Játékos' })
+        };
         characterRegistration = new CharacterRegistrationUseCaseImpl(
             fakeTransactionManager(),
             fakeRepositoryProvider(characterRepository),
             fakeRepositoryProvider(equipmentRepository),
-            storageService
+            storageService,
+            fakeRepositoryProvider(roleRepository)
         );
     });
 
@@ -62,7 +69,7 @@ describe('CharacterRegistrationUseCase', () => {
             expect(storageService.upload).toHaveBeenCalledWith(IMAGE, 'characters');
         });
 
-        it('should create the character of the owner', async () => {
+        it('should create the character of the owner with the default role', async () => {
             await characterRegistration.execute(inputWithEquipmentIds([]));
 
             expect(characterRepository.create).toHaveBeenCalledWith({
@@ -70,8 +77,17 @@ describe('CharacterRegistrationUseCase', () => {
                 name: 'Aragorn a Kósza',
                 raceId: 1,
                 sex: Sex.MALE,
-                imageUrl: '/.data/uploads/characters/abc.png'
+                imageUrl: '/.data/uploads/characters/abc.png',
+                roleId: DEFAULT_ROLE_ID
             });
+        });
+
+        it('should throw and not store the image when no default role is configured', async () => {
+            roleRepository.findDefault.mockResolvedValue(null);
+
+            await expect(characterRegistration.execute(inputWithEquipmentIds([]))).rejects.toThrowError('No default role is configured for new characters');
+            expect(storageService.upload).not.toHaveBeenCalled();
+            expect(characterRepository.create).not.toHaveBeenCalled();
         });
 
         it('should return the created character', async () => {

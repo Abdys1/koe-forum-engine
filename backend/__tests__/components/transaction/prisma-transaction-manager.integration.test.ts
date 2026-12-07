@@ -1,14 +1,16 @@
 import { NewCharacter } from '@src/components/character/models/character';
 import { NestedTransactionError, rollback } from '@src/components/transaction/types';
 import { characterRepositories, db, equipmentRepositories, transactionManager } from '@test/utils/test-container';
-import { saveEquipmentToDb, saveRaceToDb, saveTestUserToDb } from '@test/utils/test-data-generator';
+import { saveDefaultRoleToDb, saveEquipmentToDb, saveRaceToDb, saveTestUserToDb } from '@test/utils/test-data-generator';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('PrismaTransactionManager', () => {
     let raceId: number;
+    let roleId: number;
 
     beforeEach(async () => {
         raceId = (await saveRaceToDb()).id;
+        roleId = (await saveDefaultRoleToDb()).id;
     });
 
     describe('execute()', () => {
@@ -121,6 +123,6 @@ describe('PrismaTransactionManager', () => {
     });
 
     function characterOf(userId: number): NewCharacter {
-        return { userId, name: 'Aragorn a Kósza', raceId, sex: 1, imageUrl: '/aragorn.jpg' };
+        return { userId, name: 'Aragorn a Kósza', raceId, sex: 1, imageUrl: '/aragorn.jpg', roleId };
     }
 });

@@ -11,6 +11,7 @@ ALTER TABLE "Character" ADD COLUMN     "roleId" INTEGER;
 CREATE TABLE "Role" (
     "id" SERIAL NOT NULL,
     "name" VARCHAR(64) NOT NULL,
+    "isDefault" BOOLEAN NOT NULL DEFAULT false,
 
     CONSTRAINT "Role_pkey" PRIMARY KEY ("id")
 );

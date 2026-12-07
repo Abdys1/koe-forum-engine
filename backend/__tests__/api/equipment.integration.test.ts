@@ -5,6 +5,7 @@ import EquipmentClient from "@test/clients/equipment-client";
 import { db } from "@test/utils/test-container";
 import {
     generateEquipmentName,
+    saveDefaultRoleToDb,
     saveEquipmentListToDb,
     saveEquipmentToDb,
     saveEquipmentTypeToDb,
@@ -12,7 +13,7 @@ import {
     saveSlotToDb,
     saveTestUserToDb
 } from "@test/utils/test-data-generator";
-import { describe, it } from "vitest";
+import { beforeEach, describe, it } from "vitest";
 
 interface EquipmentResponseItem {
     id: number;
@@ -340,6 +341,10 @@ describe('/api/equipment', () => {
     });
 
     describe('DELETE /:id', () => {
+        beforeEach(async () => {
+            await saveDefaultRoleToDb();
+        });
+
         it('when delete equipment then it should disappear from the list', async () => {
             const equipment = await saveEquipmentToDb();
 

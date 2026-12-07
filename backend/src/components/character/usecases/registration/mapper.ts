@@ -1,13 +1,14 @@
 import Character, { NewCharacter } from "@src/components/character/models/character";
 import { CreateCharacterInput, CreateCharacterOutput } from "@src/components/character/usecases/registration/types";
 
-export function fromInput(dto: CreateCharacterInput, imageUrl: string): NewCharacter {
+export function fromInput(dto: CreateCharacterInput, imageUrl: string, roleId: number): NewCharacter {
     return {
         userId: dto.owner.id,
         name: dto.name,
         raceId: dto.raceId,
         sex: dto.sex,
-        imageUrl
+        imageUrl,
+        roleId
     };
 }
 

@@ -58,6 +58,7 @@ export default class CharacterRepositoryImpl implements CharacterRepository {
         race: { connect: { id: character.raceId } },
         imageUrl: character.imageUrl,
         user: { connect: { id: character.userId } },
+        role: { connect: { id: character.roleId } },
       },
       include: INCLUDE_RACE,
     });

@@ -8,6 +8,7 @@ import CharacterClient, { testImage } from "@test/clients/character-client";
 import UserClient from "@test/clients/user-client";
 import { db, uploadsDir } from "@test/utils/test-container";
 import {
+  saveDefaultRoleToDb,
   saveEquipmentListToDb,
   saveEquipmentToDb,
   saveEquipmentTypeToDb,
@@ -39,9 +40,19 @@ describe("/api/characters", () => {
 
   beforeEach(async () => {
     race = await saveRaceToDb();
+    defaultRole = await saveDefaultRoleToDb();
   });
 
   describe("POST /", () => {
+    it("when create a new character then should assign the default role to it", async () => {
+      const user = await saveTestUserToDb();
+
+      const createResp = await characterClient.createCharacter(user.username, characterReq());
+
+      expect(createResp.status).toBe(200);
+      expect((await db.character.findUnique({ where: { id: createResp.body.id } }))?.roleId).toBe(defaultRole.id);
+    });
+
     it("when create a new character then should be in the user character list", async () => {
       const user = await saveTestUserToDb();
       const newCharacter = characterReq();
@@ -1127,6 +1138,7 @@ describe("/api/characters", () => {
 });
 
 let race: { id: number, name: string };
+let defaultRole: { id: number, name: string };
 
 const APPEARANCE = "Magas, szikár alak, sötét köpenyben. ".repeat(6).trim();
 

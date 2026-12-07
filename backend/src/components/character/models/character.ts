@@ -27,4 +27,5 @@ export interface NewCharacter {
   raceId: number;
   sex: number;
   imageUrl: string;
+  roleId: number;
 }

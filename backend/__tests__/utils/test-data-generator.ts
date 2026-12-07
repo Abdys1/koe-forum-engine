@@ -4,6 +4,13 @@ export async function saveTestUserToDb(): Promise<{ id: number, username: string
   return db.forumUser.create({ data: createRandomUser() });
 }
 
+export async function saveDefaultRoleToDb(): Promise<{ id: number, name: string }> {
+  return db.role.create({
+    data: { name: `Teszt szerepkör ${randomSuffix()}`, isDefault: true },
+    select: { id: true, name: true }
+  });
+}
+
 export function createRandomUser(): { username: string, password: string } {
   return { username: generateUsername(), password: generatePassword() };
 }
