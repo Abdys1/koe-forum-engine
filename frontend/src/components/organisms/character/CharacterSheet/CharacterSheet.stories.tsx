@@ -18,13 +18,13 @@ const meta = {
             includesPrivateDescription: false,
             includesNotes: false,
             appearance: "Magas, szikár alak, sötét köpenyben.\n\nA bal arcán régi heg húzódik.",
-            quote: { text: "Sosem hátrál meg, ha egy barátja bajban van.", locationId: "fogado-a-feher-siralyhoz", postNumber: 12 },
+            quote: { text: "Sosem hátrál meg, ha egy barátja bajban van.", locationId: 4, postNumber: 12 },
         },
         activity: {
             postCount: 1234,
-            lastPost: { locationId: "fogado-a-feher-siralyhoz", createdAt: "2026-11-01T18:30:00.000Z" },
+            lastPost: { locationId: 4, createdAt: "2026-11-01T18:30:00.000Z" },
             activeGames: [
-                { title: "Egy pohár rum", locationId: "fogado-a-feher-siralyhoz", postCount: 14, lastPostAt: "2026-11-01T18:30:00.000Z" },
+                { title: "Egy pohár rum", locationId: 4, postCount: 14, lastPostAt: "2026-11-01T18:30:00.000Z" },
             ],
         },
         gearOverview: gearOverviewFor([100, 103]),

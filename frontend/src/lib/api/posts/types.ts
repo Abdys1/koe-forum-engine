@@ -6,7 +6,7 @@ export interface PostCharacter {
 
 export interface Post {
     id: string,
-    locationId: string,
+    locationId: number,
     gameTitle: string,
     content: string,
     createdAt: string,
@@ -41,7 +41,7 @@ export interface LocationPost extends Omit<Post, "character"> {
 
 export interface CharacterGame {
     title: string,
-    locationId: string,
+    locationId: number,
     postCount: number,
     lastPostAt: string
 }
@@ -53,6 +53,6 @@ export interface CharacterActivity {
 }
 
 export interface PostsClient {
-    getLocationPosts: (locationId: string, pageRequest: PageRequest) => Promise<Page<LocationPost>>,
+    getLocationPosts: (locationId: number, pageRequest: PageRequest) => Promise<Page<LocationPost>>,
     getCharacterActivity: (characterId: string) => Promise<CharacterActivity>
 };

@@ -25,22 +25,22 @@ describe("getPageItems", () => {
 });
 
 describe("buildPageHref", () => {
-    const base = { pathname: "/locations/fogado", searchParams: "", defaultPageSize: 20 };
+    const base = { pathname: "/roleplay-area/locations/4", searchParams: "", defaultPageSize: 20 };
 
     it("omits the default page and page size", () => {
-        expect(buildPageHref({ ...base, page: 1, pageSize: 20 })).toBe("/locations/fogado");
+        expect(buildPageHref({ ...base, page: 1, pageSize: 20 })).toBe("/roleplay-area/locations/4");
     });
 
     it("sets the page and the page size", () => {
-        expect(buildPageHref({ ...base, page: 3, pageSize: 50 })).toBe("/locations/fogado?page=3&pageSize=50");
+        expect(buildPageHref({ ...base, page: 3, pageSize: 50 })).toBe("/roleplay-area/locations/4?page=3&pageSize=50");
     });
 
     it("keeps unrelated query parameters and replaces the existing paging ones", () => {
         expect(buildPageHref({ ...base, searchParams: "filter=open&page=7&pageSize=100", page: 2, pageSize: 20 }))
-            .toBe("/locations/fogado?filter=open&page=2");
+            .toBe("/roleplay-area/locations/4?filter=open&page=2");
     });
 
     it("appends the anchor", () => {
-        expect(buildPageHref({ ...base, page: 2, pageSize: 20, anchorId: "posts" })).toBe("/locations/fogado?page=2#posts");
+        expect(buildPageHref({ ...base, page: 2, pageSize: 20, anchorId: "posts" })).toBe("/roleplay-area/locations/4?page=2#posts");
     });
 });

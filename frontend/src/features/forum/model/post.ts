@@ -18,7 +18,7 @@ export function canSubmitNewPost({ gameTitle, content }: NewPostInput): boolean 
 
 export interface LocalPostMeta {
     id: string,
-    locationId: string,
+    locationId: number,
     createdAt: string
 }
 

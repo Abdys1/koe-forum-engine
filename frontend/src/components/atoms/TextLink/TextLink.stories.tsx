@@ -4,7 +4,7 @@ import TextLink from "./TextLink";
 
 const meta = {
     component: TextLink,
-    args: { href: "/roleplay-area/locations/fogado-a-feher-siralyhoz", children: "Fogadó a Fehér Sirályhoz" },
+    args: { href: "/roleplay-area/locations/4", children: "Fogadó a Fehér Sirályhoz" },
 } satisfies Meta<typeof TextLink>;
 
 export default meta;

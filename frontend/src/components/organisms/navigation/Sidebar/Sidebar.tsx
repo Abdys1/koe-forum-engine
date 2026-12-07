@@ -1,8 +1,9 @@
 "use client"
 
 import { usePathname } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { signOut } from "next-auth/react";
 
+import { useAuthenticatedSession } from "@/features/auth/hooks/useAuthenticatedSession";
 import { useActiveCharacterSwitch } from "@/features/character/hooks/useActiveCharacterSwitch";
 import type { CharacterDetails } from "@/lib/api/character/types";
 
@@ -14,10 +15,10 @@ type SidebarProps = {
 }
 
 export default function Sidebar({ characters }: SidebarProps) {
-    const { data: session, status } = useSession();
+    const session = useAuthenticatedSession();
     const pathname = usePathname();
 
-    if (status !== "authenticated" || session.error || pathname.startsWith("/auth/")) {
+    if (!session || pathname.startsWith("/auth/")) {
         return null;
     }
 

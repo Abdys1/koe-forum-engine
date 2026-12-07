@@ -6,7 +6,7 @@ import { PostCharacter } from "@/lib/api/posts/types";
 
 export interface CharacterQuote {
     text: string,
-    locationId: string,
+    locationId: number,
     postNumber: number
 }
 

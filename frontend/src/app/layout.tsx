@@ -18,8 +18,10 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({
   children,
+  overlay,
 }: Readonly<{
   children: React.ReactNode;
+  overlay: React.ReactNode;
 }>) {
   const [session, characters] = await Promise.all([auth(), getOwnCharacters()]);
   return (
@@ -29,6 +31,7 @@ export default async function RootLayout({
           <AppShell sidebar={<Sidebar characters={characters} />} socialLinks={socialLinks}>
             {children}
           </AppShell>
+          {overlay}
         </Provider>
       </body>
     </html>

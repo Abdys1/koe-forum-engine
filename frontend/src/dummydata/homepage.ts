@@ -16,7 +16,7 @@ export const latestActivity = [
     characterName: "Ryldan Dolzack",
     imageUrl: "/images/ryldan2.png",
     locationName: "Fogadó a Fehér Sirályhoz",
-    locationHref: "/roleplay-area/locations/fogado-a-feher-siralyhoz",
+    locationHref: "/roleplay-area/locations/4",
     excerpt: "A rum keserű volt, de a matróz szavai még keserűbbek. Valaki a dokkokon kérdezősködött utánam…",
     timeAgo: "4 perce",
   },

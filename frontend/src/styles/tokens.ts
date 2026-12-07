@@ -101,6 +101,7 @@ export const layout = {
   headerHeight: HEADER_HEIGHT,
   headerBorderWidth: HEADER_BORDER_WIDTH,
   headerTotalHeight: `calc(${HEADER_HEIGHT} + ${HEADER_BORDER_WIDTH})`,
+  sidebarCollapsedWidth: '4.5rem',
 } as const;
 
 export const media = {

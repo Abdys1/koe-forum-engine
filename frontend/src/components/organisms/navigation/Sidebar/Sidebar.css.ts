@@ -2,7 +2,7 @@ import { keyframes, style } from '@vanilla-extract/css';
 
 import { alphaColors, colors, fonts, gradients, layout, withAlpha } from '@/styles/tokens';
 
-const COLLAPSED_WIDTH = '4.5rem';
+const COLLAPSED_WIDTH = layout.sidebarCollapsedWidth;
 const OPEN_WIDTH = '36rem';
 const AVATAR_SIZE = '5.75rem';
 const AVATAR_BORDER_WIDTH = '3px';

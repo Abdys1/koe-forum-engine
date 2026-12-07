@@ -9,7 +9,6 @@ export const hero = style({
   flexDirection: 'column',
   justifyContent: 'center',
   padding: '2rem 3rem',
-  backgroundImage: "url('/images/inn.jpg')",
   backgroundSize: 'cover',
   backgroundPosition: 'center',
   selectors: {

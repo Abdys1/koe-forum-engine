@@ -9,7 +9,7 @@ const meta = {
             {
                 title: "Egy pohár rum",
                 locationName: "Fogadó a Fehér Sirályhoz",
-                locationHref: "/roleplay-area/locations/fogado-a-feher-siralyhoz",
+                locationHref: "/roleplay-area/locations/4",
                 postCount: 14,
                 lastPostAt: "2026-11-01T18:30:00.000Z",
             },

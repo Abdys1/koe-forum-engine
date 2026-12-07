@@ -10,7 +10,7 @@ export interface LocationPostsState {
     addPost: (input: NewPostInput) => void
 }
 
-export function useLocationPosts(locationId: string, postsPage: Page<LocationPost>, author: PostCharacter): LocationPostsState {
+export function useLocationPosts(locationId: number, postsPage: Page<LocationPost>, author: PostCharacter): LocationPostsState {
     const [posts, setPosts] = useState<LocationPost[]>(postsPage.items);
     const [totalItems, setTotalItems] = useState(postsPage.totalItems);
 

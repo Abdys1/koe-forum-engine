@@ -20,7 +20,7 @@ export function toActiveGameSummaries(games: CharacterGame[]): ActiveGameSummary
         const location = findLocation(game.locationId);
         return {
             title: game.title,
-            locationName: location?.name ?? game.locationId,
+            locationName: location?.name ?? String(game.locationId),
             locationHref: location && locationHref(game.locationId),
             postCount: game.postCount,
             lastPostAt: game.lastPostAt

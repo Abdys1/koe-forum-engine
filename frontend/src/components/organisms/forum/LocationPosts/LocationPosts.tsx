@@ -12,7 +12,7 @@ import * as styles from "./LocationPosts.css";
 const POSTS_ANCHOR_ID = "posts";
 
 type LocationPostsProps = {
-    locationId: string,
+    locationId: number,
     postsPage: Page<LocationPost>,
     author: PostCharacter
 }
@@ -30,13 +30,19 @@ export default function LocationPosts({ locationId, postsPage, author }: Locatio
         <section className={styles.container}>
             <NewPostForm onSubmit={addPost} />
             <div id={POSTS_ANCHOR_ID} className={styles.posts}>
-                {pagination}
-                <div className={styles.list}>
-                    {posts.map((post, index) => (
-                        <PostCard key={post.id} post={post} postNumber={firstPostNumber - index} />
-                    ))}
-                </div>
-                {pagination}
+                {posts.length === 0 ? (
+                    <p className={styles.empty}>Erre a helyszínre még senki nem írt hozzászólást. Te lehetsz az első!</p>
+                ) : (
+                    <>
+                        {pagination}
+                        <div className={styles.list}>
+                            {posts.map((post, index) => (
+                                <PostCard key={post.id} post={post} postNumber={firstPostNumber - index} />
+                            ))}
+                        </div>
+                        {pagination}
+                    </>
+                )}
             </div>
         </section>
     );

@@ -2,7 +2,7 @@ import { posts } from "@/dummydata/posts";
 import { CharacterActivity, CharacterGame, LocationPost, Page, PageRequest, PostsClient } from "@/lib/api/posts/types";
 
 export default class DummyPostsClient implements PostsClient {
-    public async getLocationPosts(locationId: string, { page, pageSize }: PageRequest): Promise<Page<LocationPost>> {
+    public async getLocationPosts(locationId: number, { page, pageSize }: PageRequest): Promise<Page<LocationPost>> {
         const postCountByCharacter = posts.reduce<Record<string, number>>((counts, post) => {
             counts[post.character.id] = (counts[post.character.id] ?? 0) + 1;
             return counts;

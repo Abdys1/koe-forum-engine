@@ -25,7 +25,7 @@ const GAME_TITLES = ["Vihar a dokkok felett", "Egy pohár rum", "Suttogások a k
 
 const olderPosts: Post[] = Array.from({ length: 41 }, (_, index) => ({
   id: `older-${index + 1}`,
-  locationId: "fogado-a-feher-siralyhoz",
+  locationId: 4,
   gameTitle: GAME_TITLES[index % GAME_TITLES.length],
   content: LOREM,
   createdAt: new Date(Date.UTC(2026, 7, 1 + index, 18, 30)).toISOString(),
@@ -36,7 +36,7 @@ export const posts: Post[] = [
   ...olderPosts,
   {
     id: "1",
-    locationId: "fogado-a-feher-siralyhoz",
+    locationId: 4,
     gameTitle: "Vihar a dokkok felett",
     content: LOREM,
     createdAt: "2026-09-26T19:12:00+02:00",
@@ -44,7 +44,7 @@ export const posts: Post[] = [
   },
   {
     id: "2",
-    locationId: "fogado-a-feher-siralyhoz",
+    locationId: 4,
     gameTitle: "Vihar a dokkok felett",
     content: LOREM,
     createdAt: "2026-09-28T21:47:00+02:00",
@@ -52,7 +52,7 @@ export const posts: Post[] = [
   },
   {
     id: "3",
-    locationId: "fogado-a-feher-siralyhoz",
+    locationId: 4,
     gameTitle: "Egy pohár rum",
     content: LOREM,
     createdAt: "2026-09-30T08:05:00+02:00",
@@ -60,7 +60,7 @@ export const posts: Post[] = [
   },
   {
     id: "4",
-    locationId: "fogado-a-feher-siralyhoz",
+    locationId: 4,
     gameTitle: "Egy pohár rum",
     content: LONG_LOREM,
     createdAt: "2026-09-30T22:31:00+02:00",

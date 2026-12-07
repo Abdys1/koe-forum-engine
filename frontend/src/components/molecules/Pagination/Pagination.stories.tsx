@@ -13,7 +13,7 @@ const meta = {
         pageSizeLabel: "Hozzászólás / oldal",
     },
     parameters: {
-        nextjs: { navigation: { pathname: "/roleplay-area/locations/fogado-a-feher-siralyhoz" } },
+        nextjs: { navigation: { pathname: "/roleplay-area/locations/4" } },
     },
 } satisfies Meta<typeof Pagination<number>>;
 

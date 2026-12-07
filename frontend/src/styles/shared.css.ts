@@ -66,6 +66,20 @@ export const roundIconButton = style({
   ':focus-visible': goldFocusRing,
 });
 
+export const floatingIconButton = style({
+  width: '2.5rem',
+  height: '2.5rem',
+  background: alphaColors.cardBlackVeil,
+  ...backdropBlur('6px'),
+  selectors: {
+    '&&:hover': {
+      background: colors.cardBlackBg,
+      borderColor: colors.secondary,
+      color: colors.secondary,
+    },
+  },
+});
+
 export const glassFrame = style([glassPanel, {
   padding: '0.4rem',
   borderColor: alphaColors.primaryBorderMedium,

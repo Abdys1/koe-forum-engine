@@ -8,7 +8,7 @@ const meta = {
         postCount: 1234,
         lastSeen: {
             locationName: "Fogadó a Fehér Sirályhoz",
-            locationHref: "/roleplay-area/locations/fogado-a-feher-siralyhoz",
+            locationHref: "/roleplay-area/locations/4",
             at: "2026-11-01T18:30:00.000Z",
         },
     },

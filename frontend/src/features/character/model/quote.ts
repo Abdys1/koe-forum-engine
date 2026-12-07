@@ -4,7 +4,7 @@ export const MAX_QUOTE_LENGTH = 300;
 
 export interface CharacterQuoteDraft {
     text: string,
-    locationId: string,
+    locationId: number,
     postNumber: string
 }
 

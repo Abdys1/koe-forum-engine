@@ -5,11 +5,11 @@ import { LocationPost } from "@/lib/api/posts/types";
 
 const author = { id: "1", name: "Ryldan", imageUrl: "/ryldan.png" };
 const other = { id: "2", name: "Mira", imageUrl: "/mira.png" };
-const meta = { id: "new", locationId: "fogado", createdAt: "2026-11-22T12:00:00.000Z" };
+const meta = { id: "new", locationId: 4, createdAt: "2026-11-22T12:00:00.000Z" };
 
 const post = (id: string, character: typeof author, postCount: number): LocationPost => ({
     id,
-    locationId: "fogado",
+    locationId: 4,
     gameTitle: "Egy pohár rum",
     content: "...",
     createdAt: "2026-11-01T12:00:00.000Z",
