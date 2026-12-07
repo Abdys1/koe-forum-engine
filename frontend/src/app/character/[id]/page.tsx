@@ -6,8 +6,9 @@ import { auth } from "@/lib/auth/auth";
 export default async function CharacterPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const [characterSheet, session] = await Promise.all([getCharacterSheet(id), auth()]);
-    const isOwn = characterSheet?.character.isOwn ?? false;
+    const canViewPrivate = characterSheet?.character.includesPrivateDescription ?? false;
+    const canViewNotes = characterSheet?.character.includesNotes ?? false;
     const canEdit = characterSheet ? canEditCharacterSheet(characterSheet.character, session?.user.activeCharacterId ?? null) : false;
 
-    return <CharacterTemplate characterSheet={characterSheet} canEdit={canEdit} canViewPrivate={isOwn}/>;
+    return <CharacterTemplate characterSheet={characterSheet} canEdit={canEdit} canViewPrivate={canViewPrivate} canViewNotes={canViewNotes}/>;
 }

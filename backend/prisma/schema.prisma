@@ -22,6 +22,31 @@ model ForumUser {
   activeCharacter Character? @relation("ActiveCharacter", fields: [activeCharacterId], references: [id], onDelete: SetNull)
 }
 
+model Role {
+  id Int @id @default(autoincrement())
+  name String @unique @db.VarChar(64)
+  permissions RolePermission[]
+  characters Character[]
+}
+
+model RolePermission {
+  roleId Int
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  scope PermissionScope
+  access AccessLevel
+
+  @@id([roleId, scope])
+}
+
+enum PermissionScope {
+  CHARACTER
+}
+
+enum AccessLevel {
+  VIEW
+  WRITE
+}
+
 model Character {
   id Int @id @default(autoincrement())
   user ForumUser @relation("UserCharacters", fields: [userId], references: [id])
@@ -37,8 +62,11 @@ model Character {
   secrets String?
   notes String?
   equipment CharacterEquipment[]
+  roleId Int?
+  role Role? @relation(fields: [roleId], references: [id], onDelete: SetNull)
 
   @@index([raceId])
+  @@index([roleId])
 }
 
 model Race {

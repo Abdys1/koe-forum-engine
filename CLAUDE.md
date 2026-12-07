@@ -41,7 +41,6 @@ Flow: route (`*.routes.ts`, express-validator) → controller → use case → r
 
 ### Endpoints
 
-- One dedicated endpoint and use case per user operation (e.g. `PUT /characters/{id}/equipment`); no generic `PATCH /<resource>/{id}` accepting any subset of fields. Request bodies are narrow and fully required.
 - Every endpoint has an `@openapi` block in its routes file documenting every response code; afterwards run `openapi:export` and the frontend `api:types`.
 
 ### Naming

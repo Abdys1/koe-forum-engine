@@ -21,8 +21,7 @@ const errorMessages: Record<string, string> = {
     CHARACTER_NOTES_TOO_LONG: `A jegyzetek legfeljebb ${numberFormatter.format(CHARACTER_DESCRIPTION_MAX_LENGTH)} karakter lehetnek.`,
     CHARACTER_DESCRIPTION_EMPTY: "A szöveg nem lehet üres.",
     CHARACTER_NOT_EXISTS: "A karakter nem található.",
-    CHARACTER_NOT_OWNED: "Csak a saját karaktered leírásait szerkesztheted.",
-    CHARACTER_NOT_ACTIVE: "Csak az aktív karaktered leírásait szerkesztheted."
+    CHARACTER_MODIFICATION_FORBIDDEN: "Nincs jogod a karakter szerkesztéséhez."
 };
 
 const fallbackErrorMessage = "A mentés nem sikerült, próbáld újra később!";

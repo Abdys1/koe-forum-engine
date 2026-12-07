@@ -785,7 +785,7 @@ export interface paths {
         };
         /**
          * Get the details of any character
-         * @description The private description fields (backstory, secrets, notes) are only returned to the owner of the character
+         * @description The private description fields (backstory, secrets) are only returned when the character is the active character of the current user or the role of the active character of the user has VIEW or WRITE access in the CHARACTER scope; the notes are only returned when the character is the active character of the current user
          */
         get: {
             parameters: {
@@ -831,7 +831,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Update one of the current user's characters
+         * Update the active character of the current user, or any character with WRITE access in the CHARACTER scope
          * @description Only the given fields are changed; currently only the description fields can be updated, other fields are ignored. The description fields are trimmed and must not be empty; null clears backstory, secrets or notes. The appearance cannot be cleared.
          */
         patch: {
@@ -872,7 +872,7 @@ export interface paths {
                         "application/json": components["schemas"]["ValidationErrors"];
                     };
                 };
-                /** @description The character belongs to another user (CHARACTER_NOT_OWNED) or is not the user's active character (CHARACTER_NOT_ACTIVE) */
+                /** @description The character is not the active character of the user and either the role of the active character of the user has no WRITE access in the CHARACTER scope or the notes would be changed (CHARACTER_MODIFICATION_FORBIDDEN) */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -1222,13 +1222,11 @@ export interface components {
         CharacterDetails: components["schemas"]["Character"] & {
             /** @description Public description of the character's appearance */
             appearance: string | null;
-            /** @description Whether the character belongs to the current user */
-            isOwn: boolean;
-            /** @description Only returned to the owner of the character */
+            /** @description Only returned when the character is the active character of the current user or the role of the active character of the user has VIEW or WRITE access in the CHARACTER scope */
             backstory?: string | null;
-            /** @description Only returned to the owner of the character */
+            /** @description Only returned when the character is the active character of the current user or the role of the active character of the user has VIEW or WRITE access in the CHARACTER scope */
             secrets?: string | null;
-            /** @description Only returned to the owner of the character */
+            /** @description Only returned when the character is the active character of the current user */
             notes?: string | null;
         };
         AuthTokens: {

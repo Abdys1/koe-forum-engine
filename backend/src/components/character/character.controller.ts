@@ -7,6 +7,7 @@ import { CharacterModificationResult, CharacterModificationUseCase } from "@src/
 import { CharacterNameAvailabilityResult, CharacterNameAvailabilityUseCase } from "@src/components/character/usecases/name_availability/types";
 import { CharacterRegistrationUseCase, CreateCharacterInput } from "@src/components/character/usecases/registration/types";
 import { CharacterUpdateValidatorUseCase, ValidateCharacterUpdateResult } from "@src/components/character/usecases/update_validator/types";
+import { PermissionCheckUseCase, PermissionScope } from "@src/components/permission/usecases/permission_check/types";
 import { ErrorMessages } from "@src/messages";
 import { Request, Response } from "express";
 
@@ -19,7 +20,8 @@ export default class CharacterController {
         private readonly characterEquipmentCollection: CharacterEquipmentCollectionUseCase,
         private readonly characterEquipmentModification: CharacterEquipmentModificationUseCase,
         private readonly characterNameAvailability: CharacterNameAvailabilityUseCase,
-        private readonly characterModification: CharacterModificationUseCase
+        private readonly characterModification: CharacterModificationUseCase,
+        private readonly permissionCheck: PermissionCheckUseCase
     ) {}
 
     createCharacter = async (req: Request, res: Response): Promise<void> => {
@@ -68,9 +70,11 @@ export default class CharacterController {
     }
 
     getCharacter = async (req: Request, res: Response): Promise<void> => {
+        const access = await this.permissionCheck.execute({ userId: req.user.id, scope: PermissionScope.CHARACTER });
         const { status, character } = await this.characterDetails.execute({
             characterId: Number(req.params.id),
-            viewerId: req.user.id
+            viewerId: req.user.id,
+            access: access.status
         });
 
         if (status === CharacterDetailsResult.NOT_FOUND) {
@@ -81,9 +85,11 @@ export default class CharacterController {
     }
 
     updateCharacter = async (req: Request, res: Response): Promise<void> => {
+        const access = await this.permissionCheck.execute({ userId: req.user.id, scope: PermissionScope.CHARACTER });
         const { status, character } = await this.characterModification.execute({
             characterId: Number(req.params.id),
             userId: req.user.id,
+            access: access.status,
             changes: CharacterRegistrationRequestMapper.toCharacterChanges(req.body)
         });
 
@@ -91,11 +97,8 @@ export default class CharacterController {
             case CharacterModificationResult.NOT_FOUND:
                 res.status(404).json({ errorCode: ErrorMessages.CHARACTER_NOT_EXISTS });
                 return;
-            case CharacterModificationResult.NOT_OWNED:
-                res.status(403).json({ errorCode: ErrorMessages.CHARACTER_NOT_OWNED });
-                return;
-            case CharacterModificationResult.NOT_ACTIVE:
-                res.status(403).json({ errorCode: ErrorMessages.CHARACTER_NOT_ACTIVE });
+            case CharacterModificationResult.FORBIDDEN:
+                res.status(403).json({ errorCode: ErrorMessages.CHARACTER_MODIFICATION_FORBIDDEN });
                 return;
             default:
                 res.status(200).send(character);

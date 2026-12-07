@@ -7,14 +7,15 @@ import * as styles from "./CharacterTemplate.css";
 type CharacterTemplateProps = {
     characterSheet: CharacterSheetData | null,
     canEdit: boolean,
-    canViewPrivate: boolean
+    canViewPrivate: boolean,
+    canViewNotes: boolean
 }
 
-export default function CharacterTemplate({ characterSheet, canEdit, canViewPrivate }: CharacterTemplateProps) {
+export default function CharacterTemplate({ characterSheet, canEdit, canViewPrivate, canViewNotes }: CharacterTemplateProps) {
     return (
         <main className={styles.page}>
             {characterSheet
-                ? <CharacterSheet {...characterSheet} canEdit={canEdit} canViewPrivate={canViewPrivate}/>
+                ? <CharacterSheet {...characterSheet} canEdit={canEdit} canViewPrivate={canViewPrivate} canViewNotes={canViewNotes}/>
                 : <NotFoundMessage message="A karakter nem található"/>
             }
         </main>

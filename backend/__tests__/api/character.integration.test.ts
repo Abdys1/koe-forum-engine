@@ -741,7 +741,7 @@ describe("/api/characters", () => {
   describe("GET /:id", () => {
     it("when the character exists then should return it with the id and name of its race", async () => {
       const owner = await saveTestUserToDb();
-      const characterId = await createCharacterOf(owner);
+      const characterId = await createActiveCharacterOf(owner);
 
       const resp = await characterClient.getCharacter(owner.username, characterId);
 
@@ -753,7 +753,6 @@ describe("/api/characters", () => {
         race: { id: race.id, name: race.name },
         imageUrl: expect.any(String),
         appearance: null,
-        isOwn: true,
         backstory: null,
         secrets: null,
         notes: null,
@@ -770,7 +769,18 @@ describe("/api/characters", () => {
 
       expect(resp.status).toBe(200);
       expect(resp.body.appearance).toBe(APPEARANCE);
-      expect(resp.body.isOwn).toBe(false);
+      expect(resp.body).not.toHaveProperty("backstory");
+      expect(resp.body).not.toHaveProperty("secrets");
+      expect(resp.body).not.toHaveProperty("notes");
+    });
+
+    it("when the owner requests a not active character then should return only its public description fields", async () => {
+      const owner = await saveTestUserToDb();
+      const characterId = await createCharacterOf(owner);
+
+      const resp = await characterClient.getCharacter(owner.username, characterId);
+
+      expect(resp.status).toBe(200);
       expect(resp.body).not.toHaveProperty("backstory");
       expect(resp.body).not.toHaveProperty("secrets");
       expect(resp.body).not.toHaveProperty("notes");
@@ -785,7 +795,7 @@ describe("/api/characters", () => {
       const resp = await characterClient.updateCharacter(owner.username, characterId, fullDescription());
 
       expect(resp.status).toBe(200);
-      expect(resp.body).toEqual(expect.objectContaining({ id: characterId, isOwn: true, ...fullDescription() }));
+      expect(resp.body).toEqual(expect.objectContaining({ id: characterId, ...fullDescription() }));
       const stored = await characterClient.getCharacter(owner.username, characterId);
       expect(stored.body).toEqual(expect.objectContaining(fullDescription()));
     });
@@ -926,18 +936,18 @@ describe("/api/characters", () => {
       assertFieldError(resp, "", [ErrorMessages.CHARACTER_CHANGES_EMPTY]);
     });
 
-    it("when the character is not the active character of the owner then should return character not active error and keep the description", async () => {
+    it("when the character is not the active character of the owner then should return character modification forbidden error and keep the description", async () => {
       const owner = await saveTestUserToDb();
       const characterId = await createCharacterOf(owner);
 
       const resp = await characterClient.updateCharacter(owner.username, characterId, { notes: "Jegyzet" });
 
       expect(resp.status).toBe(403);
-      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_NOT_ACTIVE });
+      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_MODIFICATION_FORBIDDEN });
       expect((await db.character.findUnique({ where: { id: characterId } }))?.notes).toBeNull();
     });
 
-    it("when the character belongs to another user then should return character not owned error and keep the description", async () => {
+    it("when the character belongs to another user then should return character modification forbidden error and keep the description", async () => {
       const owner = await saveTestUserToDb();
       const otherUser = await saveTestUserToDb();
       const characterId = await createActiveCharacterOf(owner);
@@ -945,7 +955,7 @@ describe("/api/characters", () => {
       const resp = await characterClient.updateCharacter(otherUser.username, characterId, { notes: "Idegen jegyzet" });
 
       expect(resp.status).toBe(403);
-      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_NOT_OWNED });
+      expect(resp.body).toStrictEqual({ errorCode: ErrorMessages.CHARACTER_MODIFICATION_FORBIDDEN });
       expect((await db.character.findUnique({ where: { id: characterId } }))?.notes).toBeNull();
     });
 

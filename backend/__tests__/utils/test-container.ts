@@ -19,5 +19,6 @@ export const {
     characterRepositories,
     equipmentRepositories,
     raceRepositories,
-    userRepositories
+    userRepositories,
+    permissionRepositories
 } = testContainer.cradle;

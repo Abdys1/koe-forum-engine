@@ -1,24 +1,28 @@
 import Character from "@src/components/character/models/character";
 import { CharacterDetails } from "@src/components/character/usecases/details/types";
 
-export function toCharacterDetails(character: Character, viewerId: number): CharacterDetails {
-    const details: CharacterDetails = {
+export function toPublicCharacterDetails(character: Character): CharacterDetails {
+    return {
         id: character.id,
         name: character.name,
         sex: character.sex,
         race: character.race,
         imageUrl: character.imageUrl,
-        appearance: character.appearance,
-        isOwn: character.userId === viewerId
+        appearance: character.appearance
     };
-    if (!details.isOwn) {
-        return details;
-    }
+}
 
+export function toPrivateCharacterDetails(character: Character): CharacterDetails {
     return {
-        ...details,
+        ...toPublicCharacterDetails(character),
         backstory: character.backstory,
-        secrets: character.secrets,
+        secrets: character.secrets
+    };
+}
+
+export function toOwnCharacterDetails(character: Character): CharacterDetails {
+    return {
+        ...toPrivateCharacterDetails(character),
         notes: character.notes
     };
 }

@@ -28,10 +28,11 @@ type CharacterSheetProps = {
     activity: CharacterActivity,
     gearOverview: GearOverviewRoot[],
     canEdit: boolean,
-    canViewPrivate: boolean
+    canViewPrivate: boolean,
+    canViewNotes: boolean
 }
 
-export default function CharacterSheet({ character, activity, gearOverview, canEdit, canViewPrivate }: CharacterSheetProps) {
+export default function CharacterSheet({ character, activity, gearOverview, canEdit, canViewPrivate, canViewNotes }: CharacterSheetProps) {
     const { description, saveDescription } = useCharacterDescription(character);
     const { imageUrl, changeImage, quote, setQuote } = useCharacterSheetDraft(character);
 
@@ -86,7 +87,7 @@ export default function CharacterSheet({ character, activity, gearOverview, canE
                     {canViewPrivate &&
                         <EditableTextSection title="Háttértörténet" value={description.backstory} onSave={value => saveDescription("backstory", value)} canEdit={canEdit} maxLength={CHARACTER_DESCRIPTION_MAX_LENGTH}
                             emptyText="A karakternek még nincs háttér történet megadva."
-                            info="A karaktered előéletét csak te és a mesélők ismerik."
+                            info="Az előéletet csak a karakter játékosa és a mesélők ismerik."
                             editHint="Honnan indult a karaktered, és mi vezette el idáig? Írd le azokat az eseményeket, kapcsolatokat és döntéseket, amelyek mindeddig az útjait formálták. Fontos! Extrém előnyöket biztosító képességekre, tárgyakra nem tehet szert a karaktered a múltjából adódóan. Ezeket a játék során kell beszerezned. :)"/>
                     }
                 </div>
@@ -99,11 +100,11 @@ export default function CharacterSheet({ character, activity, gearOverview, canE
                     {canViewPrivate &&
                         <EditableTextSection title="Titkok és célok" value={description.secrets} onSave={value => saveDescription("secrets", value)} canEdit={canEdit} maxLength={CHARACTER_DESCRIPTION_MAX_LENGTH}
                             emptyText="A karakternek még nincsenek titkai és céljai megadva."
-                            info="A karaktered titkait és céljait rajtad kívül csak a mesélők láthatják." className={styles.privateColumn}
+                            info="A titkokat és célokat csak a karakter játékosa és a mesélők láthatják." className={styles.privateColumn}
                             editHint="Mit rejteget a karaktered a világ elől, és mire vágyik igazán? A mesélők ezekből szőhetnek számára személyes szálakat a történetbe."/>
                     }
 
-                    {canViewPrivate &&
+                    {canViewNotes &&
                         <EditableTextSection title="Saját jegyzetek" value={description.notes} onSave={value => saveDescription("notes", value)} canEdit={canEdit} maxLength={CHARACTER_DESCRIPTION_MAX_LENGTH}
                             emptyText="Még nincsenek jegyzeteid ehhez a karakterhez."
                             info="A jegyzeteidet csak te látod." className={styles.privateColumn}/>

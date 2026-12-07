@@ -2,6 +2,7 @@ import { authModule } from "@src/components/auth/auth.module";
 import { characterModule } from "@src/components/character/character.module";
 import { equipmentModule } from "@src/components/equipment/equipment.module";
 import { equipmentTypeModule } from "@src/components/equipment-type/equipment-type.module";
+import { permissionModule } from "@src/components/permission/permission.module";
 import { raceModule } from "@src/components/race/race.module";
 import { slotModule } from "@src/components/slot/slot.module";
 import { storageModule } from "@src/components/storage/storage.module";
@@ -15,6 +16,7 @@ const registrations = {
     ...transactionModule,
     ...storageModule,
     ...userModule,
+    ...permissionModule,
     ...authModule,
     ...raceModule,
     ...slotModule,

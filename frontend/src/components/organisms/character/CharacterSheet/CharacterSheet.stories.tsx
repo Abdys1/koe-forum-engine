@@ -15,7 +15,8 @@ const meta = {
             imageUrl: "/images/ryldan2.png",
             raceName: "Sötételf",
             sex: "ferfi",
-            isOwn: false,
+            includesPrivateDescription: false,
+            includesNotes: false,
             appearance: "Magas, szikár alak, sötét köpenyben.\n\nA bal arcán régi heg húzódik.",
             quote: { text: "Sosem hátrál meg, ha egy barátja bajban van.", locationId: "fogado-a-feher-siralyhoz", postNumber: 12 },
         },
@@ -29,6 +30,7 @@ const meta = {
         gearOverview: gearOverviewFor([100, 103]),
         canEdit: false,
         canViewPrivate: false,
+        canViewNotes: false,
     },
     beforeEach: ({ args: { character } }) => {
         const { appearance, backstory, secrets, notes } = character;
@@ -46,16 +48,19 @@ export const Visitor: Story = {};
 
 export const Owner: Story = {
     args: {
-        character: { ...meta.args.character, isOwn: true, backstory: "Egy régi adósság elől menekül." },
+        character: { ...meta.args.character, includesPrivateDescription: true, includesNotes: true, backstory: "Egy régi adósság elől menekül." },
         canEdit: true,
         canViewPrivate: true,
+        canViewNotes: true,
     },
 };
 
-export const InactiveOwner: Story = {
+export const PrivateViewer: Story = {
     args: {
-        ...Owner.args,
+        character: { ...meta.args.character, includesPrivateDescription: true, backstory: "Egy régi adósság elől menekül." },
         canEdit: false,
+        canViewPrivate: true,
+        canViewNotes: false,
     },
 };
 

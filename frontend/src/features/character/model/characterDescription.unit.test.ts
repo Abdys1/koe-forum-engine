@@ -26,7 +26,7 @@ describe("toUpdateCharacterErrorCodes", () => {
     });
 
     it("returns the error code of the response", () => {
-        expect(toUpdateCharacterErrorCodes(403, { errorCode: "CHARACTER_NOT_OWNED" })).toEqual(["CHARACTER_NOT_OWNED"]);
+        expect(toUpdateCharacterErrorCodes(403, { errorCode: "CHARACTER_MODIFICATION_FORBIDDEN" })).toEqual(["CHARACTER_MODIFICATION_FORBIDDEN"]);
     });
 
     it("returns the messages of the validation errors", () => {

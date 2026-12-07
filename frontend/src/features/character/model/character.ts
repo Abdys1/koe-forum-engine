@@ -19,7 +19,8 @@ export interface CharacterDescription {
 export interface Character extends PostCharacter, CharacterDescription {
     raceName: string,
     sex: SelectableSex,
-    isOwn: boolean,
+    includesPrivateDescription: boolean,
+    includesNotes: boolean,
     quote?: CharacterQuote
 }
 
@@ -39,11 +40,12 @@ export function toCharacter(details: CharacterSheetDetails): Character {
         imageUrl: details.imageUrl,
         raceName: details.race.name,
         sex: toSelectableSex(details.sex),
-        isOwn: details.isOwn,
+        includesPrivateDescription: details.backstory !== undefined,
+        includesNotes: details.notes !== undefined,
         ...toCharacterDescription(details)
     };
 }
 
 export function canEditCharacterSheet(character: Character, activeCharacterId: number | null): boolean {
-    return character.isOwn && character.id === String(activeCharacterId);
+    return character.id === String(activeCharacterId);
 }
