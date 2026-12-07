@@ -54,14 +54,22 @@ describe("canEditCharacterSheet", () => {
     const character: Character = { id: "7", name: "Arwen", imageUrl: "/arwen.png", raceName: "Elf", sex: "no", includesPrivateDescription: true, includesNotes: true };
 
     it("allows editing the active character", () => {
-        expect(canEditCharacterSheet(character, 7)).toBe(true);
+        expect(canEditCharacterSheet(character, 7, [])).toBe(true);
     });
 
     it("denies editing a character that is not active", () => {
-        expect(canEditCharacterSheet(character, 8)).toBe(false);
+        expect(canEditCharacterSheet(character, 8, [])).toBe(false);
     });
 
     it("denies editing when the user has no active character", () => {
-        expect(canEditCharacterSheet(character, null)).toBe(false);
+        expect(canEditCharacterSheet(character, null, [])).toBe(false);
+    });
+
+    it("allows editing another character with the edit permission", () => {
+        expect(canEditCharacterSheet(character, 8, ["CAN_EDIT_CHARACTER"])).toBe(true);
+    });
+
+    it("denies editing another character with only the view permission", () => {
+        expect(canEditCharacterSheet(character, 8, ["CAN_VIEW_CHARACTER"])).toBe(false);
     });
 });

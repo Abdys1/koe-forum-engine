@@ -9,7 +9,7 @@ import { body } from "express-validator";
  *   schemas:
  *     CurrentUser:
  *       type: object
- *       required: [id, username, activeCharacterId]
+ *       required: [id, username, activeCharacterId, permissions]
  *       properties:
  *         id:
  *           type: integer
@@ -19,6 +19,12 @@ import { body } from "express-validator";
  *           type: integer
  *           nullable: true
  *           description: The character the user selected last, null if none is selected
+ *         permissions:
+ *           type: array
+ *           description: The permissions granted by the role of the active character of the user, empty if no character is selected. CAN_EDIT_CHARACTER lets the user edit the character sheet of any character except its notes
+ *           items:
+ *             type: string
+ *             enum: [CAN_VIEW_CHARACTER, CAN_EDIT_CHARACTER]
  */
 
 /**

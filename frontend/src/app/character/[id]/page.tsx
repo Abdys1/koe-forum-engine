@@ -8,7 +8,7 @@ export default async function CharacterPage({ params }: { params: Promise<{ id: 
     const [characterSheet, session] = await Promise.all([getCharacterSheet(id), auth()]);
     const canViewPrivate = characterSheet?.character.includesPrivateDescription ?? false;
     const canViewNotes = characterSheet?.character.includesNotes ?? false;
-    const canEdit = characterSheet ? canEditCharacterSheet(characterSheet.character, session?.user.activeCharacterId ?? null) : false;
+    const canEdit = characterSheet ? canEditCharacterSheet(characterSheet.character, session?.user.activeCharacterId ?? null, session?.user.permissions ?? []) : false;
 
     return <CharacterTemplate characterSheet={characterSheet} canEdit={canEdit} canViewPrivate={canViewPrivate} canViewNotes={canViewNotes}/>;
 }

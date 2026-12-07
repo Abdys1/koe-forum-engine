@@ -1,5 +1,6 @@
 import type { SelectableSex } from "@/features/character/model/sex";
 import { toSelectableSex } from "@/features/character/model/sex";
+import type { UserPermission } from "@/lib/api/auth/types";
 import { CharacterSheetDetails } from "@/lib/api/character/types";
 import { PostCharacter } from "@/lib/api/posts/types";
 
@@ -46,6 +47,6 @@ export function toCharacter(details: CharacterSheetDetails): Character {
     };
 }
 
-export function canEditCharacterSheet(character: Character, activeCharacterId: number | null): boolean {
-    return character.id === String(activeCharacterId);
+export function canEditCharacterSheet(character: Character, activeCharacterId: number | null, permissions: UserPermission[]): boolean {
+    return character.id === String(activeCharacterId) || permissions.includes("CAN_EDIT_CHARACTER");
 }

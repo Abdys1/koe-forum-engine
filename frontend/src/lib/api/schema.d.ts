@@ -1173,6 +1173,8 @@ export interface components {
             username: string;
             /** @description The character the user selected last, null if none is selected */
             activeCharacterId: number | null;
+            /** @description The permissions granted by the role of the active character of the user, empty if no character is selected. CAN_EDIT_CHARACTER lets the user edit the character sheet of any character except its notes */
+            permissions: ("CAN_VIEW_CHARACTER" | "CAN_EDIT_CHARACTER")[];
         };
         Slot: {
             id: number;

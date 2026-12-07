@@ -19,7 +19,7 @@ describe("/api/users", () => {
       const resp = await userClient.getCurrentUser(user.username);
 
       expect(resp.status).toBe(200);
-      expect(resp.body).toStrictEqual({ id: user.id, username: user.username, activeCharacterId: null });
+      expect(resp.body).toStrictEqual({ id: user.id, username: user.username, activeCharacterId: null, permissions: [] });
     });
   });
 

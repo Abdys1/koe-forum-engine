@@ -39,7 +39,8 @@ export const config = {
             username: credentials.username,
             accessToken: resp.accessToken,
             refreshToken: resp.refreshToken,
-            activeCharacterId: currentUser.activeCharacterId
+            activeCharacterId: currentUser.activeCharacterId,
+            permissions: currentUser.permissions
           };
         } catch (error: unknown) {
           return null;
@@ -58,7 +59,8 @@ export const config = {
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
           expiresAt: Date.now() + ACCESS_TOKEN_MAX_AGE,
-          activeCharacterId: user.activeCharacterId
+          activeCharacterId: user.activeCharacterId,
+          permissions: user.permissions
         };
       } else if (Date.now() >= token.expiresAt) {
         return refreshAccessToken(token);
@@ -72,7 +74,8 @@ export const config = {
       session.user = {
         username: token.username,
         accessToken: token.accessToken,
-        activeCharacterId: token.activeCharacterId ?? null
+        activeCharacterId: token.activeCharacterId ?? null,
+        permissions: token.permissions ?? []
       };
       return session;
     },
@@ -104,7 +107,7 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 async function syncCurrentUser(token: JWT): Promise<JWT> {
   try {
     const currentUser = await authClient.getCurrentUser(token.accessToken);
-    return { ...token, activeCharacterId: currentUser.activeCharacterId };
+    return { ...token, activeCharacterId: currentUser.activeCharacterId, permissions: currentUser.permissions };
   } catch (error: unknown) {
     console.error(error instanceof ApiResponseError ? error.stack : error);
     return token;

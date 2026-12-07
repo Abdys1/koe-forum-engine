@@ -10,3 +10,8 @@ export const AccessLevel = {
 } as const;
 
 export type AccessLevel = keyof typeof AccessLevel;
+
+export interface Permission {
+    scope: PermissionScope,
+    access: AccessLevel
+}

@@ -8,6 +8,8 @@ export type AuthTokens = components["schemas"]["AuthTokens"];
 
 export type CurrentUser = components["schemas"]["CurrentUser"];
 
+export type UserPermission = CurrentUser["permissions"][number];
+
 export interface AuthClient {
     login: (reqData: LoginRequestBody) => Promise<AuthTokens>,
     refreshToken: (reqData: RefreshTokenBody) => Promise<AuthTokens>,

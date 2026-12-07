@@ -47,6 +47,31 @@ describe('PermissionRepository', () => {
         });
     });
 
+    describe('findAllByUserId()', () => {
+        it('should return every permission of the role of the active character of the user', async () => {
+            const user = await saveTestUserToDb();
+            await saveActiveCharacterWithRole(user.id, `Mesélő ${user.username}`, [{ scope: PermissionScope.CHARACTER, access: AccessLevel.WRITE }]);
+
+            expect(await permissionRepository.findAllByUserId(user.id)).toStrictEqual([{ scope: PermissionScope.CHARACTER, access: AccessLevel.WRITE }]);
+        });
+
+        it('should return an empty list when only a not active character of the user has permissions', async () => {
+            const user = await saveTestUserToDb();
+            await saveActiveCharacterWithRole(user.id, `Mesélő ${user.username}`, [{ scope: PermissionScope.CHARACTER, access: AccessLevel.WRITE }]);
+            await db.forumUser.update({ where: { id: user.id }, data: { activeCharacterId: null } });
+
+            expect(await permissionRepository.findAllByUserId(user.id)).toStrictEqual([]);
+        });
+
+        it('should return an empty list when only another user has permissions', async () => {
+            const user = await saveTestUserToDb();
+            const gameMaster = await saveTestUserToDb();
+            await saveActiveCharacterWithRole(gameMaster.id, `Mesélő ${gameMaster.username}`, [{ scope: PermissionScope.CHARACTER, access: AccessLevel.WRITE }]);
+
+            expect(await permissionRepository.findAllByUserId(user.id)).toStrictEqual([]);
+        });
+    });
+
     async function saveActiveCharacterWithRole(userId: number, roleName: string, permissions: { scope: PermissionScope, access: AccessLevel }[]): Promise<void> {
         const race = await saveRaceToDb();
         const role = await db.role.create({ data: { name: roleName, permissions: { create: permissions } } });

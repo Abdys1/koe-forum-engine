@@ -12,7 +12,8 @@ describe('PermissionCheckUseCase', () => {
 
     beforeEach(() => {
         permissionRepository = {
-            findAccessByUserIdAndScope: vi.fn().mockResolvedValue(null)
+            findAccessByUserIdAndScope: vi.fn().mockResolvedValue(null),
+            findAllByUserId: vi.fn()
         };
         permissionCheck = new PermissionCheckUseCaseImpl(fakeRepositoryProvider(permissionRepository));
     });
